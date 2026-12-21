@@ -1,0 +1,97 @@
+import Foundation
+import PingerNotifierCore
+import Testing
+@testable import UsePingeriOS
+
+@MainActor
+@Suite("UsePingeriOS wiring")
+struct UsePingeriOSTests {
+    func makeDefaults() -> (UserDefaults, String) {
+        let suite = "UsePingeriOSTests.\(UUID().uuidString)"
+        return (UserDefaults(suiteName: suite)!, suite)
+    }
+
+    @Test func hostAppIdentity() {
+        #expect(Bundle.main.bundleIdentifier == "com.usepinger.notifier")
+        #expect(Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String == "Use Pinger")
+    }
+
+    @Test func testBundleIdentifier() {
+        let bundle = Bundle(for: BundleToken.self)
+        #expect(bundle.bundleIdentifier == "com.usepinger.notifier.tests")
+    }
+
+    @Test func environmentStartsSignedOutForIOS() {
+        let (defaults, suite) = makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let environment = AppEnvironment(apiClient: PreviewPingerAPIClient(), defaults: defaults)
+
+        #expect(environment.activation.state == .idle)
+        #expect(environment.activation.platform == .ios)
+        #expect(environment.activation.pollInterval == .seconds(3))
+        #expect(!environment.activation.isSignedIn)
+        #expect(environment.registrationStore.status == .notRegistered)
+    }
+
+    @Test func environmentRestoresSavedSession() {
+        let (defaults, suite) = makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let session = NotifierSession(uid: "user-1", platform: .ios, signedInAt: Date(timeIntervalSince1970: 0))
+        UserDefaultsNotifierSessionStore(defaults: defaults).saveSession(session)
+
+        let environment = AppEnvironment(apiClient: PreviewPingerAPIClient(), defaults: defaults)
+        #expect(environment.activation.session == session)
+    }
+
+    @Test func defaultAPIClientUsesProductionBaseURL() {
+        #expect(URLSessionPingerAPIClient().baseURL.absoluteString == "https://api.usepinger.com/v1")
+    }
+
+    @Test func loginFlowReachesWaitingWithPreviewClient() async throws {
+        let (defaults, suite) = makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let environment = AppEnvironment(apiClient: PreviewPingerAPIClient(), defaults: defaults)
+        environment.activation.startLogin()
+        for _ in 0..<200 where environment.activation.loginCode == nil {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(environment.activation.loginCode?.userCodeFormatted == "ABC-234")
+        environment.activation.cancelPolling()
+        #expect(environment.activation.state == .idle)
+    }
+
+    @Test func permissionStatusMapping() {
+        #expect(NotificationPermissionManager.Status(.authorized).allowsAlerts)
+        #expect(NotificationPermissionManager.Status(.provisional).allowsAlerts)
+        #expect(!NotificationPermissionManager.Status(.denied).allowsAlerts)
+        #expect(!NotificationPermissionManager.Status(.notDetermined).allowsAlerts)
+        #expect(NotificationPermissionManager.Status(.denied).label == "Off")
+    }
+
+    @Test func notificationSettingsURLExists() {
+        #expect(NotificationPermissionManager().settingsURL != nil)
+    }
+
+    @Test func copyUsesProductTerms() {
+        let bannedPhrases = ["device code", "device name", "api key", "hubitat"]
+        for text in AppCopy.all {
+            for phrase in bannedPhrases {
+                #expect(!text.lowercased().contains(phrase), "\"\(text)\" contains \"\(phrase)\"")
+            }
+            #expect(!containsWord("Pro", in: text), "\"\(text)\" says Pro; use Basic")
+        }
+        #expect(AppCopy.Login.codeLabel == "Login Code")
+        #expect(AppCopy.Login.logIn == "Log In")
+        #expect(AppCopy.Status.aboutNote.contains("Pinger clients"))
+        #expect(AppCopy.Status.aboutNote.contains("usepinger.com"))
+    }
+
+    private func containsWord(_ word: String, in text: String) -> Bool {
+        text.split(whereSeparator: { !$0.isLetter }).contains { $0 == Substring(word) }
+    }
+}
+
+private final class BundleToken {}
