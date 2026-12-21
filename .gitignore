@@ -1,0 +1,28 @@
+# Xcode & Swift
+.DS_Store
+*.xcuserstate
+xcuserdata/
+DerivedData/
+.build/
+.swiftpm/
+*.moved-aside
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Firebase & local secrets
+GoogleService-Info.plist
+*.p8
+*.p12
+*.mobileprovision
+.env
+.env.local
