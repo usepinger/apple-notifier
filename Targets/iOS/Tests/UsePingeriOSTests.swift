@@ -2,6 +2,7 @@ import Foundation
 import PingerNotifierCore
 import PingerNotifierUI
 import Testing
+import UIKit
 @testable import UsePingeriOS
 
 @MainActor
@@ -104,6 +105,30 @@ struct UsePingeriOSTests {
     @Test func pushTokenLabelNamesTheModel() {
         #expect(NotifierLabel.label(model: "iPhone") == "Use Pinger (iPhone)")
         #expect(NotifierLabel.label(model: "iPad") == "Use Pinger (iPad)")
+    }
+
+    @Test func pushStatusLabels() {
+        #expect(NotificationStatusView.pushStatusLabel(.notRegistered) == "Not registered")
+        #expect(NotificationStatusView.pushStatusLabel(.registered) == "Registered")
+        #expect(NotificationStatusView.pushStatusLabel(.uploaded) == "Ready for notifications")
+        #expect(NotificationStatusView.pushStatusLabel(.failed("x")) == "Failed")
+    }
+
+    @Test func notificationSettingsURLIsThisAppsNotificationSettings() {
+        #expect(NotificationPermissionManager().settingsURL?.absoluteString == UIApplication.openNotificationSettingsURLString)
+    }
+
+    @Test func ephemeralPermissionAllowsNotifications() {
+        #expect(NotificationPermissionManager.Status(.ephemeral) == .ephemeral)
+        #expect(NotificationPermissionManager.Status(.ephemeral).allowsNotifications)
+        #expect(NotificationPermissionManager.Status(.ephemeral).label == "On for now")
+    }
+
+    @Test func iOSPlatformAndCopy() {
+        #expect(NotifierPlatform.current == .ios)
+        #expect(PushTokenPlatform.current == .ios)
+        #expect(AppCopy.Status.openSettings == "Open Settings")
+        #expect(NotifierLabel.label(model: "iPod touch") == "Use Pinger (iPod touch)")
     }
 
     private func containsWord(_ word: String, in text: String) -> Bool {

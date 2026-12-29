@@ -149,6 +149,22 @@ struct UsePingerMacOSTests {
         #expect(!long.contains(" )"))
     }
 
+    @Test func macOSPlatformValues() {
+        #expect(NotifierPlatform.current == .macos)
+        #expect(PushTokenPlatform.current == .macos)
+        #expect(PushTokenPlatform.current.rawValue == "macos")
+    }
+
+    @Test func pushTokenLabelCollapsesWhitespace() {
+        #expect(NotifierLabel.label(computerName: "  Office   Mac mini ") == "Use Pinger (Office Mac mini)")
+        #expect(NotifierLabel.label(computerName: "") == "Use Pinger (Mac)")
+    }
+
+    @Test func settingsURLWithoutBundleIDStillOpensNotifications() {
+        let url = NotificationPermissionManager.settingsURL(bundleIdentifier: nil)
+        #expect(url?.absoluteString.contains("com.apple.Notifications-Settings.extension") == true)
+    }
+
     private func containsWord(_ word: String, in text: String) -> Bool {
         text.split(whereSeparator: { !$0.isLetter }).contains { $0 == Substring(word) }
     }

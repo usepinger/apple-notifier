@@ -80,7 +80,11 @@ struct NotificationStatusView: View {
     }
 
     private var pushStatusLabel: String {
-        switch registration.status {
+        Self.pushStatusLabel(registration.status)
+    }
+
+    static func pushStatusLabel(_ status: NotificationRegistrationStore.Status) -> String {
+        switch status {
         case .notRegistered: return AppCopy.Status.pushNotRegistered
         case .registered: return AppCopy.Status.pushRegistered
         case .uploaded: return AppCopy.Status.pushUploaded

@@ -14,6 +14,7 @@
 		093418AFDB13C148EC2937CD /* DeviceListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7562E00907C8050EC674CEB1 /* DeviceListView.swift */; };
 		0B06AAFC99B9A3ED187C013B /* UsePingerMacOSTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93B20B02405CE9F5553697F9 /* UsePingerMacOSTests.swift */; };
 		0ED67D9BF45374C02183FFE9 /* PingerNotifierUI in Frameworks */ = {isa = PBXBuildFile; productRef = 70A3C35AE8B5F85B461AA997 /* PingerNotifierUI */; };
+		107C295A24401223CB36E7C5 /* AppEnvironmentWiringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8044721F1B5D0E0F3F79202 /* AppEnvironmentWiringTests.swift */; };
 		13B2357E909D361218607923 /* DeviceListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 692051B56840D029DD4DEB27 /* DeviceListView.swift */; };
 		145E829517E73D1D944EBF02 /* NotifierLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FC17B441809AFB8338FDD66 /* NotifierLabel.swift */; };
 		1ACFE78557432DDD2896028A /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 2462BADA71DA026CC786EB6F /* FirebaseFirestore */; };
@@ -37,6 +38,7 @@
 		AF26060F89587279A24E3908 /* FirebaseDeveloperNote.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EA320E1AAF0A295BF2C7B92 /* FirebaseDeveloperNote.swift */; };
 		B25BB49403CD22BE558FDFD6 /* UsePingeriOSTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF813EFE18A1F2A0A62EB74F /* UsePingeriOSTests.swift */; };
 		B54C0720F25A727120A88EF9 /* FirebaseWiringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16A15EF246EA70B3A3F4D963 /* FirebaseWiringTests.swift */; };
+		BD56AFE53E1F2711814DA3B6 /* AppEnvironmentWiringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8044721F1B5D0E0F3F79202 /* AppEnvironmentWiringTests.swift */; };
 		C26835B337E16165EDC4E917 /* FirebaseServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D8BDF59D32EA8E7D18D81DD /* FirebaseServices.swift */; };
 		C9C4C4F69541F0F482B0E3D7 /* NotificationPermissionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92E60C9C97607FC4ADC90463 /* NotificationPermissionManager.swift */; };
 		CF66E38382DB7655129DD822 /* FirestoreTimestampFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEB3E8FCAAF102E01DB7F705 /* FirestoreTimestampFixture.swift */; };
@@ -92,6 +94,7 @@
 		930290400B6843765B6EE3FF /* DeviceListWiringTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceListWiringTests.swift; sourceTree = "<group>"; };
 		93B20B02405CE9F5553697F9 /* UsePingerMacOSTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsePingerMacOSTests.swift; sourceTree = "<group>"; };
 		9986AB0B8CF2F10B637D624B /* NotificationPermissionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationPermissionManager.swift; sourceTree = "<group>"; };
+		A8044721F1B5D0E0F3F79202 /* AppEnvironmentWiringTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironmentWiringTests.swift; sourceTree = "<group>"; };
 		BF813EFE18A1F2A0A62EB74F /* UsePingeriOSTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsePingeriOSTests.swift; sourceTree = "<group>"; };
 		C75A1D8B54428E21AFB4647C /* UsePingeriOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = UsePingeriOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CAA535D496C74CC00A67CB69 /* NotificationStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationStatusView.swift; sourceTree = "<group>"; };
@@ -155,6 +158,7 @@
 		1DAD72BE00CC14C14658D82E /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				A8044721F1B5D0E0F3F79202 /* AppEnvironmentWiringTests.swift */,
 				930290400B6843765B6EE3FF /* DeviceListWiringTests.swift */,
 				16A15EF246EA70B3A3F4D963 /* FirebaseWiringTests.swift */,
 				FEB3E8FCAAF102E01DB7F705 /* FirestoreTimestampFixture.swift */,
@@ -572,6 +576,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				107C295A24401223CB36E7C5 /* AppEnvironmentWiringTests.swift in Sources */,
 				21E9CE928DD3F273466ADA56 /* DeviceListWiringTests.swift in Sources */,
 				B54C0720F25A727120A88EF9 /* FirebaseWiringTests.swift in Sources */,
 				CF66E38382DB7655129DD822 /* FirestoreTimestampFixture.swift in Sources */,
@@ -583,6 +588,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BD56AFE53E1F2711814DA3B6 /* AppEnvironmentWiringTests.swift in Sources */,
 				D8424F2102B702AC827EDBB0 /* DeviceListWiringTests.swift in Sources */,
 				A3621D740782D1538DF582D2 /* FirebaseWiringTests.swift in Sources */,
 				42EF30A6D604180221153E38 /* FirestoreTimestampFixture.swift in Sources */,

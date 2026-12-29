@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import PingerNotifierCore
 import Testing
 @testable import PingerNotifierUI
@@ -81,6 +82,49 @@ struct AppCopyTests {
                 #expect(!text.lowercased().contains(phrase), "\"\(text)\" contains \"\(phrase)\"")
             }
         }
+    }
+
+    @Test func everyPermissionStatusHasALabel() {
+        let expected: [(NotificationPermissionStatus, String, Bool)] = [
+            (.unknown, "Checking", false),
+            (.notDetermined, "Not turned on", false),
+            (.denied, "Off", false),
+            (.authorized, "On", true),
+            (.provisional, "Delivered quietly", true),
+            (.ephemeral, "On for now", true),
+        ]
+        for (status, label, allows) in expected {
+            #expect(status.label == label)
+            #expect(status.allowsNotifications == allows)
+            #expect(AppCopy.all.contains(label))
+        }
+    }
+
+    @Test func notificationStateTintsMatchWebsite() {
+        #expect(DeviceNotificationState.on.tint == .green)
+        #expect(DeviceNotificationState.paused.tint == .orange)
+        #expect(DeviceNotificationState.stopped.tint == .red)
+        #expect(DeviceNotificationState.stopped.label == "Off")
+        #expect(MonitoredDeviceStatus.up.tint == .green)
+        #expect(MonitoredDeviceStatus.down.tint == .red)
+        #expect(PingerNotificationStatus.down.tint == .red)
+        #expect(PingerNotificationStatus.up.tint == .green)
+    }
+
+    @Test func formattedCopy() {
+        #expect(AppCopy.Login.expiresIn("4:59") == "Expires in 4:59")
+        #expect(AppCopy.Devices.autoResumed(at: "9:41 AM")
+            == "Notifications resumed automatically when the device came back up · 9:41 AM")
+        #expect(AppCopy.Login.intro(deviceNoun: "Mac").contains("this Mac"))
+    }
+
+    @Test func pushStatusCopyUsesNotificationWording() {
+        #expect(AppCopy.Status.pushNotRegistered == "Not registered")
+        #expect(AppCopy.Status.pushRegistered == "Registered")
+        #expect(AppCopy.Status.pushFailed == "Failed")
+        #expect(AppCopy.Status.signOut == "Sign Out")
+        #expect(AppCopy.Devices.tab == "Devices")
+        #expect(AppCopy.Devices.notificationsTab == "Notifications")
     }
 
     private func containsWord(_ word: String, in text: String) -> Bool {
