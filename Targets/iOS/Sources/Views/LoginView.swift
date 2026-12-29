@@ -1,19 +1,21 @@
 import PingerNotifierCore
+import PingerNotifierUI
 import SwiftUI
 import UIKit
 
 /// Shows a Login Code the user enters at usepinger.com/activate.
 struct LoginView: View {
     let viewModel: ActivationViewModel
-    @State private var didCopy = false
 
-    private static let fallbackActivateURL = URL(string: "https://usepinger.com/activate")!
+    private var deviceNoun: String {
+        UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    Text(AppCopy.Login.intro)
+                    Text(AppCopy.Login.intro(deviceNoun: deviceNoun))
                         .font(.body)
                         .foregroundStyle(.secondary)
 
@@ -64,38 +66,9 @@ struct LoginView: View {
         VStack(alignment: .leading, spacing: 24) {
             steps(code)
 
-            VStack(spacing: 12) {
-                Text(AppCopy.Login.codeLabel)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
-
-                Text(code.userCodeFormatted)
-                    .font(.system(size: 48, weight: .bold, design: .monospaced))
-                    .textSelection(.enabled)
-                    .accessibilityLabel(spelledOut(code.userCode))
-
-                Button {
-                    UIPasteboard.general.string = code.userCode
-                    didCopy = true
-                } label: {
-                    Label(
-                        didCopy ? AppCopy.Login.copied : AppCopy.Login.copy,
-                        systemImage: didCopy ? "checkmark" : "doc.on.doc"
-                    )
-                }
-                .buttonStyle(.bordered)
-
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    Text(AppCopy.Login.expiresIn(
-                        LoginCodeSession.formatCountdown(seconds: code.secondsRemaining(at: context.date))
-                    ))
-                    .font(.footnote.monospacedDigit())
-                    .foregroundStyle(.secondary)
-                }
+            LoginCodeCard(code: code) { userCode in
+                UIPasteboard.general.string = userCode
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 24)
-            .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 16))
 
             HStack(spacing: 12) {
                 ProgressView()
@@ -104,13 +77,9 @@ struct LoginView: View {
                     .foregroundStyle(.secondary)
             }
 
-            Button(AppCopy.Login.newCode) {
-                didCopy = false
-                viewModel.refreshCode()
-            }
-            .buttonStyle(.borderless)
+            Button(AppCopy.Login.newCode) { viewModel.refreshCode() }
+                .buttonStyle(.borderless)
         }
-        .onChange(of: code.userCode) { didCopy = false }
     }
 
     private func steps(_ code: LoginCodeSession) -> some View {
@@ -149,11 +118,6 @@ struct LoginView: View {
     private func message(_ text: String, systemImage: String) -> some View {
         Label(text, systemImage: systemImage)
             .foregroundStyle(.secondary)
-    }
-
-    /// Reads the code one character at a time for VoiceOver.
-    private func spelledOut(_ code: String) -> String {
-        "\(AppCopy.Login.codeLabel) " + code.map(String.init).joined(separator: " ")
     }
 }
 

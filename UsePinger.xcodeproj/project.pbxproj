@@ -8,7 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		08955E438AF03FDDD7BA00CF /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 543FEE091F6A0269A38A30CC /* LoginView.swift */; };
-		45FC70F44223502BD5F069FF /* AppCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 015DCD812A7C85F05BBCD6D5 /* AppCopy.swift */; };
+		3F2D42CF08DB306C344BF57B /* PingerNotifierUI in Frameworks */ = {isa = PBXBuildFile; productRef = 2BE3759F8C80F119019E6F6A /* PingerNotifierUI */; };
 		53E3ED966A52F24AC0AABD2E /* UsePingeriOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E925EE8B7336D364BF0DF37 /* UsePingeriOSApp.swift */; };
 		85AEEC6498FFB033CD5B517C /* NotificationStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAA535D496C74CC00A67CB69 /* NotificationStatusView.swift */; };
 		9A7588B997BE49C17E95449D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3968E9B8676CEBDEC2B30388 /* Assets.xcassets */; };
@@ -30,7 +30,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		015DCD812A7C85F05BBCD6D5 /* AppCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCopy.swift; sourceTree = "<group>"; };
 		2097CC1D838F6BE0D2C61C61 /* PingerNotifierCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PingerNotifierCore; path = Packages/PingerNotifierCore; sourceTree = SOURCE_ROOT; };
 		2943BB274FEDE4B9BC97EA44 /* UsePingeriOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = UsePingeriOS.entitlements; sourceTree = "<group>"; };
 		3968E9B8676CEBDEC2B30388 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -51,6 +50,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				DDA98B68E0CAF77D6B34A22A /* PingerNotifierCore in Frameworks */,
+				3F2D42CF08DB306C344BF57B /* PingerNotifierUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -130,7 +130,6 @@
 		F42E0398C2527C897CBCF9C4 /* Sources */ = {
 			isa = PBXGroup;
 			children = (
-				015DCD812A7C85F05BBCD6D5 /* AppCopy.swift */,
 				D2C8F48286393867FD3BE886 /* AppDelegate.swift */,
 				4766F394E6E2607B5FCF0E0E /* AppEnvironment.swift */,
 				9986AB0B8CF2F10B637D624B /* NotificationPermissionManager.swift */,
@@ -176,6 +175,7 @@
 			name = UsePingeriOS;
 			packageProductDependencies = (
 				8E309E326B1176101BBE90CF /* PingerNotifierCore */,
+				2BE3759F8C80F119019E6F6A /* PingerNotifierUI */,
 			);
 			productName = UsePingeriOS;
 			productReference = C75A1D8B54428E21AFB4647C /* UsePingeriOS.app */;
@@ -239,7 +239,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				45FC70F44223502BD5F069FF /* AppCopy.swift in Sources */,
 				E0B5C08B9731DCC50FA3087A /* AppDelegate.swift in Sources */,
 				BAF8DF0893CDEA94C366FBBB /* AppEnvironment.swift in Sources */,
 				08955E438AF03FDDD7BA00CF /* LoginView.swift in Sources */,
@@ -539,6 +538,10 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		2BE3759F8C80F119019E6F6A /* PingerNotifierUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PingerNotifierUI;
+		};
 		8E309E326B1176101BBE90CF /* PingerNotifierCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = PingerNotifierCore;

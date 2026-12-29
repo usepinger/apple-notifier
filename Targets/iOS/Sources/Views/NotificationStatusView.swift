@@ -1,7 +1,8 @@
 import PingerNotifierCore
+import PingerNotifierUI
 import SwiftUI
 
-/// The signed-in screen: account, notification permission, push registration, and recent alerts.
+/// The signed-in screen: account, notification permission, push registration, and recent notifications.
 struct NotificationStatusView: View {
     let activation: ActivationViewModel
     let permissions: NotificationPermissionManager
@@ -14,8 +15,11 @@ struct NotificationStatusView: View {
             List {
                 accountSection
                 notificationsSection
-                alertsSection
-                aboutSection
+                RecentNotificationsSection(
+                    notifications: registration.recentNotifications,
+                    onClear: { registration.clearRecentNotifications() }
+                )
+                AboutSection()
 
                 Section {
                     Button(AppCopy.Status.signOut, role: .destructive) {
@@ -83,75 +87,6 @@ struct NotificationStatusView: View {
         case .failed: return AppCopy.Status.pushFailed
         }
     }
-
-    private var alertsSection: some View {
-        Section {
-            if registration.recentAlerts.isEmpty {
-                ContentUnavailableView(
-                    AppCopy.Status.noAlertsTitle,
-                    systemImage: "bell.slash",
-                    description: Text(AppCopy.Status.noAlertsBody)
-                )
-            } else {
-                ForEach(registration.recentAlerts) { alert in
-                    AlertRow(alert: alert)
-                }
-            }
-        } header: {
-            HStack {
-                Text(AppCopy.Status.recentAlertsSection)
-                Spacer()
-                if !registration.recentAlerts.isEmpty {
-                    Button(AppCopy.Status.clearAlerts) { registration.clearRecentAlerts() }
-                        .font(.footnote)
-                        .textCase(nil)
-                }
-            }
-        }
-    }
-
-    private var aboutSection: some View {
-        Section(AppCopy.Status.aboutSection) {
-            Text(AppCopy.Status.aboutNote)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-            Link(AppCopy.Status.website, destination: AppCopy.websiteURL)
-        }
-    }
-}
-
-private struct AlertRow: View {
-    let alert: PingerAlert
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: alert.status.symbolName)
-                .foregroundStyle(color)
-                .font(.title3)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(alert.title).font(.headline)
-                if !alert.body.isEmpty {
-                    Text(alert.body).font(.subheadline).foregroundStyle(.secondary)
-                }
-                TimelineView(.periodic(from: .now, by: 60)) { context in
-                    Text("\(alert.subtitle) · \(alert.relativeReceivedAt(relativeTo: context.date))")
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
-                }
-            }
-        }
-        .padding(.vertical, 2)
-        .accessibilityElement(children: .combine)
-    }
-
-    private var color: Color {
-        switch alert.status {
-        case .down: return .red
-        case .up: return .green
-        case .unknown: return .accentColor
-        }
-    }
 }
 
 #if DEBUG
@@ -160,7 +95,7 @@ private struct AlertRow: View {
         session: NotifierSession(uid: "preview-user", platform: .ios, signedInAt: .now)
     )
     let registration = NotificationRegistrationStore(storage: store)
-    registration.record(PingerAlert(
+    registration.record(PingerNotification(
         id: "1", title: "NAS is down", body: "No ping for 10 minutes.",
         deviceName: "NAS", status: .down, receivedAt: .now.addingTimeInterval(-120)
     ))

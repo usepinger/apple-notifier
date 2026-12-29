@@ -159,22 +159,22 @@ struct NotificationRegistrationStoreTests {
         #expect(NotificationRegistrationStore(storage: storage).status == .uploaded)
     }
 
-    @Test func recentAlertsAreNewestFirstDedupedAndCapped() {
-        let store = NotificationRegistrationStore(storage: InMemoryNotifierSessionStore(), maxRecentAlerts: 3)
-        func alert(_ id: String) -> PingerAlert {
-            PingerAlert(id: id, title: id, body: "", receivedAt: Date())
+    @Test func recentNotificationsAreNewestFirstDedupedAndCapped() {
+        let store = NotificationRegistrationStore(storage: InMemoryNotifierSessionStore(), maxRecentNotifications: 3)
+        func alert(_ id: String) -> PingerNotification {
+            PingerNotification(id: id, title: id, body: "", receivedAt: Date())
         }
 
         store.record(alert("1"))
         store.record(alert("2"))
         store.record(alert("1"))
-        #expect(store.recentAlerts.map(\.id) == ["1", "2"])
+        #expect(store.recentNotifications.map(\.id) == ["1", "2"])
 
         store.record(alert("3"))
         store.record(alert("4"))
-        #expect(store.recentAlerts.map(\.id) == ["4", "3", "1"])
+        #expect(store.recentNotifications.map(\.id) == ["4", "3", "1"])
 
-        store.clearRecentAlerts()
-        #expect(store.recentAlerts.isEmpty)
+        store.clearRecentNotifications()
+        #expect(store.recentNotifications.isEmpty)
     }
 }

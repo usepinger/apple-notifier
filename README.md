@@ -1,11 +1,13 @@
 # Use Pinger — Apple Notifier
 
-The Apple app for [Pinger](https://usepinger.com). It receives alerts from your Pinger clients
-and shows them on your iPhone. It doesn't send pings and isn't a monitored device.
-Ping intervals are set on usepinger.com.
+The Apple notifier app for [Pinger](https://usepinger.com). When one of your Pinger clients
+(the devices that send pings on a timer) misses a ping window, Pinger sends a notification,
+and this app receives it and shows it on your iPhone. The app is a notifier only: it doesn't
+send pings and is never a Pinger client. Ping intervals and devices are managed on
+[usepinger.com/dashboard](https://usepinger.com/dashboard).
 
-iOS ships first. watchOS, tvOS, and macOS share the same core package and add without moving
-anything.
+iOS ships first. watchOS, tvOS, and macOS share the same package (models and SwiftUI views)
+and add without moving anything.
 
 ## Layout
 
@@ -17,17 +19,38 @@ Packages/PingerNotifierCore/     Shared Swift package (iOS 17, watchOS 10, tvOS 
     PingerAPIClient.swift          POST /v1/activate/mint, GET /v1/activate/status
     ActivationModels.swift         NotifierPlatform, LoginCodeSession, ActivationStatus, ApprovedLogin
     ActivationViewModel.swift      Log In state machine (mint, poll, approve, expire)
-    NotificationPayload.swift      PingerAlert and the APNs userInfo parser
-    NotificationRegistrationStore.swift  Session and push token storage, Firebase hooks
+    NotificationPayload.swift      PingerNotification and the APNs userInfo parser
+    NotificationRegistrationStore.swift  Session and push token storage, recent notifications
+  Sources/PingerNotifierUI/      Shared SwiftUI for every platform (second library product)
+    AppCopy.swift                  All user-facing text, plus the usepinger.com links
+    NotificationPermissionStatus.swift  Permission status and On/Off labels
+    NotificationViews.swift        NotificationRow, RecentNotificationsSection, AboutSection
+    LoginCodeCard.swift            Login Code, countdown, optional Copy button
   Tests/PingerNotifierCoreTests/ Unit tests (URLProtocol mocks, no network)
+  Tests/PingerNotifierUITests/   Copy and label tests (banned terms, dashboard link)
 Targets/iOS/
-  Sources/                       App, AppDelegate, permissions, LoginView, NotificationStatusView
+  Sources/                       App, AppDelegate, permission manager, LoginView, NotificationStatusView
   Resources/                     Assets.xcassets, UsePingeriOS.entitlements
   Tests/                         Hosted unit tests for the iOS target
+scripts/build-and-test.sh        Builds and tests every target
 ```
 
-The core package has no UIKit or AppKit code and builds with Swift 6 strict concurrency.
-Platform UI lives in `Targets/<platform>/`.
+Neither package product uses UIKit or AppKit, and both build with Swift 6 strict concurrency
+for iOS, watchOS, tvOS, and macOS. Put shared views and copy in `PingerNotifierUI`. Anything
+that needs `UIApplication`/`NSApplication`, a pasteboard, or the system permission prompt
+stays in `Targets/<platform>/Sources`.
+
+### Copy rules
+
+- Say "notification", never "alert", in UI copy.
+- A *Pinger client* sends pings on a timer. This app is a *notifier*: it receives
+  notifications. Don't use the two terms interchangeably.
+- Sign-in uses the 6-character **Login Code** and a **Log In** button.
+- Notification states are On, Paused, and Off.
+- Ping intervals and device management live on usepinger.com. Link to
+  https://usepinger.com/dashboard instead of duplicating them.
+
+`AppCopyTests` and the iOS `copyUsesProductTerms` test fail if copy uses a banned term.
 
 ## How Log In works
 
@@ -43,7 +66,22 @@ Platform UI lives in `Targets/<platform>/`.
 ## Build and test
 
 Requires Xcode 16 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
-(`brew install xcodegen`).
+(`brew install xcodegen`). No signing identity is needed; every command passes
+`CODE_SIGNING_ALLOWED=NO`.
+
+Build and test everything in one go:
+
+```sh
+scripts/build-and-test.sh                  # regenerate, package tests, every app target
+SKIP_TESTS=1 scripts/build-and-test.sh     # build only
+IOS_SIMULATOR="iPhone 17 Pro" scripts/build-and-test.sh
+```
+
+It runs `xcodegen generate`, `swift test` for the package, builds the package for iOS,
+watchOS, tvOS, and macOS, then builds and tests each app target enabled in `project.yml`
+(watchOS, tvOS, and macOS app targets are skipped until they're uncommented).
+
+The individual commands:
 
 ```sh
 # Regenerate the Xcode project after changing project.yml or adding/removing files
@@ -59,17 +97,24 @@ xcodebuild -project UsePinger.xcodeproj -scheme UsePingeriOS \
 # iOS tests
 xcodebuild -project UsePinger.xcodeproj -scheme UsePingeriOS \
   -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO test
+
+# Shared package on another platform (watchOS Simulator, tvOS Simulator, macOS)
+(cd Packages/PingerNotifierCore && xcodebuild -scheme PingerNotifierCore-Package \
+  -destination 'generic/platform=watchOS Simulator' CODE_SIGNING_ALLOWED=NO build)
 ```
 
 ## Adding watchOS, tvOS, or macOS
 
 `project.yml` has commented templates for `UsePingerWatchOS`, `UsePingerTVOS`, and
-`UsePingerMacOS`. Each one links the same `PingerNotifierCore` package.
+`UsePingerMacOS`. Each one links both products of the `PingerNotifierCore` package.
 
 1. Create `Targets/<platform>/Sources`, `Resources`, and `Tests`.
 2. Add a SwiftUI `@main` app that builds an `ActivationViewModel` and a
    `NotificationRegistrationStore`, the same way `Targets/iOS/Sources/AppEnvironment.swift` does.
-3. Uncomment the template in `project.yml` and run `xcodegen generate`.
+   Reuse `LoginCodeCard`, `RecentNotificationsSection`, `AboutSection`, and `AppCopy` from
+   `PingerNotifierUI`; write only the platform's permission manager and app delegate.
+3. Uncomment the template in `project.yml`, run `xcodegen generate`, then
+   `scripts/build-and-test.sh` (it picks the new target up automatically).
 
 `NotifierPlatform.current` sends `ios`, `macos`, or `other` (watchOS, tvOS) to the mint
 endpoint. No changes to the package or the iOS target are needed.
@@ -99,6 +144,11 @@ The app builds and runs without Firebase. Until it's added, Log In completes usi
 
 ## Push payload
 
-`PingerAlert` reads the standard `aps.alert` title and body, plus these optional keys:
+`PingerNotification` reads the standard `aps.alert` title and body, plus these optional keys:
 `alertId`, `deviceName`, and `status` (`down` or `up`). Unknown keys are kept in
 `rawUserInfo`.
+
+The backend (`functions/src/push-notifications/fcm.ts` in the website repo) currently sends
+`deviceId`, `eventType`, `status`, and `url` as data keys, and `type: "test"` on test
+notifications. It doesn't send `deviceName` or `alertId` yet, so the row subtitle shows only
+the status and the ID falls back to the FCM message ID.

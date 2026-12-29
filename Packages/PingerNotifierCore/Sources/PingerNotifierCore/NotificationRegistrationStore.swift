@@ -92,7 +92,7 @@ public struct PlaceholderAuthTokenExchanger: AuthTokenExchanging {
     public func signOut() async throws {}
 }
 
-/// Uploads push tokens for the signed-in user so the backend can send alerts.
+/// Uploads push tokens for the signed-in user so the backend can send notifications.
 ///
 /// Implement with Firestore or a backend endpoint once Firebase is added.
 public protocol PushTokenUploading: Sendable {
@@ -174,7 +174,7 @@ public final class InMemoryNotifierSessionStore: NotifierSessionStoring, PushTok
 
 // MARK: - Registration store
 
-/// Tracks this device's push registration and recent alerts.
+/// Tracks this device's push registration and recent notifications.
 ///
 /// The app delegate forwards APNs callbacks here. When a session exists and an uploader is
 /// set, new tokens are uploaded for that user.
@@ -195,8 +195,8 @@ public final class NotificationRegistrationStore {
     public private(set) var registration: PushTokenRegistration?
     public private(set) var status: Status
     /// Most recent first.
-    public private(set) var recentAlerts: [PingerAlert] = []
-    public let maxRecentAlerts: Int
+    public private(set) var recentNotifications: [PingerNotification] = []
+    public let maxRecentNotifications: Int
 
     @ObservationIgnored private let storage: any PushTokenRegistrationStoring
     @ObservationIgnored private let uploader: (any PushTokenUploading)?
@@ -205,12 +205,12 @@ public final class NotificationRegistrationStore {
     public init(
         storage: any PushTokenRegistrationStoring,
         uploader: (any PushTokenUploading)? = nil,
-        maxRecentAlerts: Int = 50,
+        maxRecentNotifications: Int = 50,
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.storage = storage
         self.uploader = uploader
-        self.maxRecentAlerts = max(1, maxRecentAlerts)
+        self.maxRecentNotifications = max(1, maxRecentNotifications)
         self.now = now
         let saved = storage.loadPushTokenRegistration()
         self.registration = saved
@@ -282,17 +282,17 @@ public final class NotificationRegistrationStore {
         status = Self.status(for: current)
     }
 
-    /// Adds an alert to the top of the recent list, replacing any alert with the same ID.
-    public func record(_ alert: PingerAlert) {
-        recentAlerts.removeAll { $0.id == alert.id }
-        recentAlerts.insert(alert, at: 0)
-        if recentAlerts.count > maxRecentAlerts {
-            recentAlerts.removeLast(recentAlerts.count - maxRecentAlerts)
+    /// Adds a notification to the top of the recent list, replacing any with the same ID.
+    public func record(_ notification: PingerNotification) {
+        recentNotifications.removeAll { $0.id == notification.id }
+        recentNotifications.insert(notification, at: 0)
+        if recentNotifications.count > maxRecentNotifications {
+            recentNotifications.removeLast(recentNotifications.count - maxRecentNotifications)
         }
     }
 
-    public func clearRecentAlerts() {
-        recentAlerts.removeAll()
+    public func clearRecentNotifications() {
+        recentNotifications.removeAll()
     }
 
     private static func status(for registration: PushTokenRegistration?) -> Status {
