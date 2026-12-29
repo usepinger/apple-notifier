@@ -31,6 +31,18 @@ final class ControlledDeviceListProvider: DeviceListProviding, @unchecked Sendab
     }
 }
 
+/// Yields one snapshot, then finishes without an error.
+struct FiniteDeviceListProvider: DeviceListProviding {
+    let snapshot: [MonitoredDevice]
+
+    func devices(ownerID: String) -> AsyncThrowingStream<[MonitoredDevice], any Error> {
+        AsyncThrowingStream { continuation in
+            continuation.yield(snapshot)
+            continuation.finish()
+        }
+    }
+}
+
 @MainActor
 func waitUntil(_ condition: @MainActor () -> Bool) async {
     for _ in 0..<300 where !condition() {
@@ -149,6 +161,63 @@ struct DeviceListViewModelTests {
         let other = try #require(PingerNotification(userInfo: payload.merging(["deviceId": "gone"]) { $1 }))
         #expect(model.resolvingDeviceName(other).deviceName == nil)
         #expect(model.resolvingDeviceName(other).title == "NAS is down")
+    }
+
+    @Test func switchingUserIgnoresTheOldListener() async {
+        let provider = ControlledDeviceListProvider()
+        let model = DeviceListViewModel(provider: provider)
+        model.setOwner("user-1")
+        provider.send([nas], to: "user-1")
+        await waitUntil { model.devices == [nas] }
+
+        model.setOwner("user-2")
+        #expect(model.ownerID == "user-2")
+        #expect(model.state == .loading)
+        // The previous user's devices are gone, even for notification name lookup.
+        #expect(model.devices.isEmpty)
+        #expect(model.device(matching: "doc-nas") == nil)
+        await waitUntil { provider.terminatedOwners == ["user-1"] }
+        #expect(provider.terminatedOwners == ["user-1"])
+
+        // A late snapshot for user-1 never reaches user-2's list.
+        provider.send([nas, pi], to: "user-1")
+        provider.send([pi], to: "user-2")
+        await waitUntil { model.state != .loading }
+        #expect(model.state == .loaded([pi]))
+        #expect(provider.requestedOwners == ["user-1", "user-2"])
+    }
+
+    @Test func streamEndingWithoutErrorKeepsTheLastSnapshot() async {
+        let provider = FiniteDeviceListProvider(snapshot: [nas])
+        let model = DeviceListViewModel(provider: provider)
+        model.setOwner("user-1")
+        await waitUntil { model.state != .loading }
+        try? await Task.sleep(for: .milliseconds(20))
+        #expect(model.state == .loaded([nas]))
+    }
+
+    @Test func stopKeepsTheCurrentState() async {
+        let provider = ControlledDeviceListProvider()
+        let model = DeviceListViewModel(provider: provider)
+        model.setOwner("user-1")
+        provider.send([nas], to: "user-1")
+        await waitUntil { model.devices == [nas] }
+
+        model.stop()
+        await waitUntil { provider.terminatedOwners == ["user-1"] }
+        provider.send([pi], to: "user-1")
+        try? await Task.sleep(for: .milliseconds(20))
+        #expect(model.state == .loaded([nas]))
+        #expect(model.ownerID == "user-1")
+    }
+
+    @Test func emptyErrorDescriptionFallsBack() {
+        struct Silent: LocalizedError { var errorDescription: String? { "" } }
+        #expect(DeviceListViewModel.message(for: Silent()) == "Your devices couldn't load.")
+        // Other Firestore codes show the system description, not the permission message.
+        let unavailable = NSError(domain: "FIRFirestoreErrorDomain", code: 14,
+                                  userInfo: [NSLocalizedDescriptionKey: "Service unavailable."])
+        #expect(DeviceListViewModel.message(for: unavailable) == "Service unavailable.")
     }
 
     @Test func errorMessages() {

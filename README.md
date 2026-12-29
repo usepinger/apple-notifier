@@ -6,8 +6,13 @@ and this app receives it and shows it on your iPhone, iPad, or Mac. The app is a
 send pings and is never a Pinger client. Ping intervals and devices are managed on
 [usepinger.com/dashboard](https://usepinger.com/dashboard).
 
-iOS and macOS are built. watchOS and tvOS share the same package (models and SwiftUI views)
-and add without moving anything.
+Targets that exist today: **`UsePingeriOS`** (iPhone and iPad, iOS 17+) and **`UsePingerMacOS`**
+(native SwiftUI, macOS 14+), each with a hosted unit test bundle. watchOS and tvOS are
+**templates only**: commented out in `project.yml`, with no `Targets/watchOS` or `Targets/tvOS`
+folders. The shared package already builds for them (see [Adding watchOS or tvOS](#adding-watchos-or-tvos)).
+
+To run the apps on your own iPhone and Mac with real push notifications, see
+[How to test on a real iPhone and Mac](#how-to-test-on-a-real-iphone-and-mac).
 
 ## Layout
 
@@ -39,7 +44,8 @@ Targets/Shared/                  Compiled into both the iOS and macOS apps
                                    FirestoreDeviceListProvider (read-only snapshot listener)
   Sources/FirebaseDeveloperNote.swift  DEBUG-only "Firebase is off" banner
   Tests/                           Firebase wiring, no-Firebase fallback, device list and
-                                   notification handling tests (both test bundles)
+                                   notification handling, AppEnvironment wiring with offline fakes
+                                   (token upload, sign-out order, tap routing); in both test bundles
 Targets/iOS/
   Sources/                       App, AppDelegate, permission manager, LoginView, DeviceListView,
                                  NotificationStatusView
@@ -171,8 +177,8 @@ links both products of the `PingerNotifierCore` package.
 
 1. Create `Targets/<platform>/Sources`, `Resources`, and `Tests`.
 2. Add a SwiftUI `@main` app that builds an `ActivationViewModel` and a
-   `NotificationRegistrationStore`, the same way `Targets/iOS/Sources/AppEnvironment.swift` and
-   `Targets/macOS/Sources/AppEnvironment.swift` do. Reuse `LoginCodeCard`,
+   `NotificationRegistrationStore`, the same way `Targets/Shared/Sources/AppEnvironment.swift`
+   does (add `Targets/Shared/Sources` to the target, or a Firebase-free copy of it). Reuse `LoginCodeCard`,
    `RecentNotificationsSection`, `AboutSection`, and `AppCopy` from `PingerNotifierUI`; write
    only the platform's permission manager and app delegate.
 3. Uncomment the template in `project.yml`, run `xcodegen generate`, then
@@ -331,3 +337,216 @@ isn't in the list, the row shows only the status.
 
 Tapping (or clicking) a notification opens the app on the Devices tab and scrolls to that device.
 On macOS it also brings the window back if it was closed.
+
+## How to test on a real iPhone and Mac
+
+This Mac (and CI) builds with `CODE_SIGNING_ALLOWED=NO`, which drops the entitlements, so no
+APNs token is ever issued and nothing reaches the backend. Push notifications only work in a
+build signed with your Apple Developer team. Do these steps yourself, in order.
+
+### What's already in the repo
+
+| | `UsePingeriOS` | `UsePingerMacOS` |
+| --- | --- | --- |
+| Bundle ID | `com.usepinger.notifier` | `com.usepinger.notifier.macos` |
+| Entitlements file | `Targets/iOS/Resources/UsePingeriOS.entitlements` | `Targets/macOS/Resources/UsePingerMacOS.entitlements` |
+| Push | `aps-environment` = `development` | `com.apple.developer.aps-environment` = `development` |
+| Sandbox | n/a | `com.apple.security.app-sandbox` = YES |
+| Network | n/a | `com.apple.security.network.client` = YES (outgoing connections) |
+| Keychain | n/a | `keychain-access-groups` = `$(AppIdentifierPrefix)com.usepinger.notifier.macos` (Firebase Auth keeps its sign-in in the keychain) |
+| Other | | Hardened Runtime on |
+| Signing | `CODE_SIGN_STYLE = Automatic`, `DEVELOPMENT_TEAM = ""` | same |
+| Firebase plist | `Targets/iOS/Firebase/GoogleService-Info.plist` (gitignored) | `Targets/macOS/Firebase/GoogleService-Info.plist` (gitignored) |
+
+`CODE_SIGN_ENTITLEMENTS` points at these files, so Xcode's Signing & Capabilities tab already
+lists Push Notifications (and, on macOS, App Sandbox with Outgoing Connections (Client), plus
+Keychain Sharing). What's missing is only your team. Once you select it, Xcode makes the
+provisioning profile, registers the device, and (with automatic signing) adds the Push
+Notifications capability to the App ID if it isn't there yet. No background modes are needed:
+the backend sends visible notifications (`aps.alert`), not silent pushes.
+
+### 1. Apple Developer account
+
+At [developer.apple.com/account](https://developer.apple.com/account) > Certificates, Identifiers & Profiles:
+
+1. **Identifiers > +  > App IDs > App.** Register `com.usepinger.notifier` (Explicit, description
+   "Use Pinger iOS") and tick **Push Notifications**. Then register `com.usepinger.notifier.macos`
+   ("Use Pinger macOS") with **Push Notifications** too. If either already exists, open it and
+   make sure Push Notifications is ticked. (Xcode's automatic signing can create these for you,
+   but registering them yourself avoids surprises.)
+2. **Keys.** If the team has no APNs key yet: **+**, name it (for example "Pinger APNs"), tick
+   **Apple Push Notifications service (APNs)**, and if asked for an environment choose
+   **Sandbox & Production**. Download the `.p8` (you can only download it once) and note its
+   **Key ID** and your **Team ID** (top right of the page). One key works for every app on the
+   team, iOS and macOS. Keep the `.p8` out of the repo (`*.p8` is gitignored).
+
+### 2. Firebase console (project `usepinger`)
+
+At [console.firebase.google.com](https://console.firebase.google.com) > project **usepinger** >
+Project settings (gear icon) > **General** > Your apps:
+
+1. **Add app > Apple (iOS+).** Bundle ID `com.usepinger.notifier`, nickname "Use Pinger iOS".
+   Download `GoogleService-Info.plist` and save it as
+   `Targets/iOS/Firebase/GoogleService-Info.plist`. Skip the console's "add the SDK" and
+   "add initialization code" steps: the project already does both.
+2. **Add app > Apple (iOS+)** again for the Mac: bundle ID `com.usepinger.notifier.macos`,
+   nickname "Use Pinger macOS". Save its plist as
+   `Targets/macOS/Firebase/GoogleService-Info.plist`. The two plists aren't interchangeable:
+   each is tied to its bundle ID, and the app turns Firebase off if `BUNDLE_ID` doesn't match.
+3. **Project settings > Cloud Messaging > Apple app configuration.** For **each** of the two
+   apps, under **APNs Authentication Key** click **Upload**, choose the `.p8`, and enter the Key
+   ID and Team ID.
+
+Don't add the plists to the Xcode project. The **Bundle GoogleService-Info.plist** build phase
+copies them in when they exist. Nothing needs to be enabled in Firebase Auth: the backend mints
+the custom token.
+
+### 3. Xcode
+
+1. Run `xcodegen generate` (only needed if you changed `project.yml`), then
+   `open UsePinger.xcodeproj`.
+2. Set the team, either way:
+   - **In Xcode:** select the project > target **UsePingeriOS** > **Signing & Capabilities** >
+     tick **Automatically manage signing** (already on) and choose your **Team**. Repeat for
+     **UsePingerMacOS**. The next `xcodegen generate` resets this.
+   - **Or permanently:** set `DEVELOPMENT_TEAM: "<your Team ID>"` under `settings.base` in
+     `project.yml` and run `xcodegen generate`. A Team ID isn't a secret, so committing it is fine.
+3. Check each target on that same tab:
+   - **Bundle Identifier** is `com.usepinger.notifier` (iOS) and `com.usepinger.notifier.macos` (macOS).
+   - **Push Notifications** is listed. On macOS, **App Sandbox** (with **Outgoing Connections
+     (Client)** ticked), **Keychain Sharing** (group `com.usepinger.notifier.macos`), and
+     **Hardened Runtime** are listed too.
+   - No signing errors. A "doesn't support the Push Notifications capability" error means the
+     App ID from step 1 is missing the capability.
+   - If you toggle a capability here, Xcode edits the `.entitlements` file. Keep the keys in the
+     table above.
+4. Leave `aps-environment` as `development` for builds you run from Xcode. Use `production` only
+   for TestFlight, App Store, or notarized builds (see [Firebase setup](#firebase-setup)).
+
+### 4. iPhone
+
+1. Connect the iPhone with a cable (or pair it over Wi-Fi in Window > Devices and Simulators).
+   Unlock it and tap **Trust** if it asks.
+2. Turn on Developer Mode: on the iPhone, Settings > Privacy & Security > **Developer Mode** >
+   on, then restart and confirm. The switch appears after the iPhone has been connected to Xcode.
+3. In Xcode, choose the **UsePingeriOS** scheme and your iPhone as the run destination, then
+   **Run** (⌘R). The first time, Xcode registers the iPhone with your team.
+4. In a DEBUG build, look at the bottom of the screen. If you see a yellow **Developer note**
+   saying Firebase is off, the plist is missing or rejected. Fix that before going on (see
+   [Troubleshooting](#troubleshooting)).
+5. Tap **Log In**. The app shows a 6-character **Login Code** (like `ABC-234`) that expires in
+   5 minutes.
+6. On any device, open [usepinger.com/activate](https://usepinger.com/activate), sign in to
+   your account, enter the Login Code, and tap **Log In**. Within about 3 seconds the app
+   switches to the signed-in screen, signed into your account with Firebase Auth.
+7. When iOS asks to allow notifications, tap **Allow**. If you didn't get the prompt, open the
+   **Notifications** tab and tap **Turn On Notifications**.
+8. On the **Notifications** tab, check that Permission is **On** and Push registration is
+   **Ready for notifications**. That means `POST /v1/push/tokens` succeeded.
+9. Check that the token reached your account. The website doesn't list app tokens yet (see
+   [Known gaps](#known-gaps)), so look in the Firebase console instead: Firestore > database
+   **`pinger`** (not `(default)`) > `users` > *your User ID* (shown on the Notifications tab) >
+   `pushTokens`. There should be a document with `platform: "ios"`, `label: "Use Pinger (iPhone)"`,
+   and the current `appVersion`.
+10. **Devices tab:** your devices appear, matching
+    [usepinger.com/dashboard](https://usepinger.com/dashboard), with each Device ID in plain text
+    and the notification state **On**, **Paused**, or **Off**.
+11. **Test notification.** The website's **Send test** button (Browser notifications on
+    `/notifier-apps`) calls `POST /v1/push/tokens/test`, but it only lists browser
+    (`platform: "web"`) tokens, so it can't reach the app yet. To send one anyway, copy the
+    `token` field from the `pushTokens` document in step 9, then in the Firebase console go to
+    **Messaging > New campaign > Notifications**, enter a title and text, click **Send test
+    message**, paste the token, and click **Test**. Lock the iPhone or put the app in the
+    background and the notification appears. With the app open, it shows as a banner and is
+    added to **Recent Notifications**.
+12. **Real down and up notifications.** On usepinger.com, pick a device whose notifications
+    are **On** and whose Pinger client has pinged at least once (status **Up**). Stop that
+    Pinger client (stop its timer, unplug it, or block its network). Once its ping window plus
+    grace period passes (default interval 5 minutes, grace 60 seconds; the backend checks once a
+    minute), the iPhone gets "*<name>* is down". Start the Pinger client again: its next ping sends
+    "*<name>* is back up". Tap a notification: the app opens on **Devices** and scrolls to that
+    device, and it's listed under **Recent Notifications**. Ping intervals are changed only on
+    the website.
+13. **Sign Out** (Notifications tab), then check that the `pushTokens` document is gone
+    (`DELETE /v1/push/tokens`) and the app is back on Log In.
+
+**Simulator vs device.** Test push on a real iPhone. The scheme's unsigned simulator builds have
+no `aps-environment`, so they never get an APNs token. Log In, the device list, and notification
+handling still work in the simulator, and you can try a notification with a local payload
+(no APNs or FCM involved):
+
+```sh
+cat > /tmp/down.apns <<'JSON'
+{ "aps": { "alert": { "title": "NAS is down", "body": "NAS missed its ping window." } },
+  "deviceId": "<devices/{docId} id>", "eventType": "device_down", "status": "down", "url": "/dashboard" }
+JSON
+xcrun simctl push booted com.usepinger.notifier /tmp/down.apns
+```
+
+### 5. Mac
+
+1. In Xcode, choose the **UsePingerMacOS** scheme and **My Mac** as the destination, then
+   **Run**. With the team set, Xcode registers this Mac and signs with the entitlements (sandbox,
+   push, network client, keychain group).
+2. Repeat iPhone steps 4 to 13: check there's no **Developer note** (DEBUG builds), **Log In** with a Login
+   Code approved at [usepinger.com/activate](https://usepinger.com/activate), and **Allow**
+   notifications when asked. If you missed the prompt, use **Turn On Notifications**, or
+   **Open System Settings** if they're off. Push registration should reach **Ready for
+   notifications**. In Firestore, the token document has `platform: "macos"` and
+   `label: "Use Pinger (<computer name>)"`.
+3. The Mac shows notifications in Notification Center. Clicking one brings Use Pinger forward on
+   **Devices**, reopening the window if you closed it (closing the window doesn't quit the app).
+   **Sign Out** is in the app menu.
+4. If you run both apps on the same account, each has its own token in `pushTokens`, and a down
+   or up notification reaches both.
+
+### Troubleshooting
+
+- **"Developer note: … Firebase is off" (DEBUG builds only).** `GoogleService-Info.plist` is
+  missing at `Targets/<platform>/Firebase/GoogleService-Info.plist`, or it was rejected. The note
+  says why: a missing key (`GOOGLE_APP_ID`, `API_KEY`, `GCM_SENDER_ID`, `PROJECT_ID`,
+  `BUNDLE_ID`), leftover `REPLACE_WITH_` placeholders (you copied the example), or a `BUNDLE_ID`
+  that doesn't match the app (you used the other platform's plist). The Xcode build log shows
+  "Bundled …" or "No …GoogleService-Info.plist; building with Firebase off." After adding the
+  plist, build again (**Product > Clean Build Folder** if the note stays). With Firebase off, Log
+  In still works with the placeholder sign-in, but nothing is uploaded and Devices can't load.
+- **Notifications denied.** Permission shows **Off**. Tap **Open Settings** (iOS) or **Open
+  System Settings** (macOS) and turn on notifications for Use Pinger, then return to the app.
+  Focus modes and Notification Summary can also hold notifications back.
+- **Push registration stays "Not registered".** No APNs token: the build isn't signed with
+  push. Check that a team is set, the App ID has Push Notifications, and the target's
+  entitlements include `aps-environment` (iOS) or `com.apple.developer.aps-environment` (macOS).
+  "no valid aps-environment entitlement" means an unsigned build or a profile made before you
+  enabled push: select the team again, or delete the profile and let Xcode make a new one.
+- **Push registration stays "Registered" (token not uploaded).** The app has an APNs token, but
+  no FCM token has been uploaded. With Firebase off (see the Developer note) nothing is ever
+  uploaded. With Firebase on, check that the APNs key is uploaded in Firebase > Cloud Messaging
+  for *this* app's bundle ID, then quit and relaunch: a token that isn't uploaded is posted again
+  on launch.
+- **Push registration shows "Failed".** The message under it is the reason: APNs registration
+  failed (see the previous items) or `POST /v1/push/tokens` returned an error. A sign-in error
+  (`401` even after a refreshed ID token) means the Firebase sign-in is gone: **Sign Out** and
+  **Log In** again.
+- **Ready for notifications, but nothing arrives.** Make sure the device's notifications are
+  **On** (not Paused or Off) on usepinger.com, that it was **Up** before you stopped its Pinger
+  client (a Pending device never goes down), and that you waited the full interval + grace + up
+  to a minute. A Firebase console test message that never arrives points to the APNs key or the
+  `aps-environment` value (`development` for Xcode builds).
+- **Devices tab is empty.** "Device list unavailable" means Firebase is off in this build (see
+  the first item). "No devices yet" means the account you signed into has no devices: check
+  you approved the Login Code while signed into the right account on usepinger.com (the
+  **User ID** on the Notifications tab is the Firebase uid), and add devices on
+  [usepinger.com/dashboard](https://usepinger.com/dashboard). "Use Pinger isn't allowed to read
+  your devices" means Firestore denied the read (signed out of Firebase Auth): **Sign Out** and
+  **Log In** again. Other errors show **Try Again**.
+- **macOS: signed out after every launch.** Firebase Auth couldn't use the keychain. Check that
+  **Keychain Sharing** lists `com.usepinger.notifier.macos` and the build is signed with your team.
+
+### Known gaps
+
+- usepinger.com doesn't list iOS or macOS notifier tokens. The Browser notifications card
+  (`buildBrowserRows` in the website's `src/lib/pushTokenList.ts`) keeps only `platform: "web"`,
+  so owners can't see, rename, remove, or **Send test** to the apps from the website, even
+  though `GET|PATCH|DELETE /v1/push/tokens` and `POST /v1/push/tokens/test` already accept any
+  token. Until the website lists app tokens, use Firestore and the Firebase console as described
+  above.
