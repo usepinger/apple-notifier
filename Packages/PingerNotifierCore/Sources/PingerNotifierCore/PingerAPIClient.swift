@@ -135,7 +135,7 @@ public struct URLSessionPingerAPIClient: PingerAPIClientProtocol {
 
     // MARK: Helpers
 
-    private func perform(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+    func perform(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         let data: Data
         let response: URLResponse
         do {

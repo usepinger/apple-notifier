@@ -13,10 +13,12 @@
 		08955E438AF03FDDD7BA00CF /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 543FEE091F6A0269A38A30CC /* LoginView.swift */; };
 		093418AFDB13C148EC2937CD /* DeviceListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7562E00907C8050EC674CEB1 /* DeviceListView.swift */; };
 		0B06AAFC99B9A3ED187C013B /* UsePingerMacOSTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93B20B02405CE9F5553697F9 /* UsePingerMacOSTests.swift */; };
+		0E8875D4BF046529B948D294 /* QRCodeCameraView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E5482D0E52DF2BD7A2AAA76 /* QRCodeCameraView.swift */; };
 		0ED67D9BF45374C02183FFE9 /* PingerNotifierUI in Frameworks */ = {isa = PBXBuildFile; productRef = 70A3C35AE8B5F85B461AA997 /* PingerNotifierUI */; };
 		107C295A24401223CB36E7C5 /* AppEnvironmentWiringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8044721F1B5D0E0F3F79202 /* AppEnvironmentWiringTests.swift */; };
 		13B2357E909D361218607923 /* DeviceListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 692051B56840D029DD4DEB27 /* DeviceListView.swift */; };
 		145E829517E73D1D944EBF02 /* NotifierLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FC17B441809AFB8338FDD66 /* NotifierLabel.swift */; };
+		15BD9096721B3AF67F5EA2A6 /* QRLoginScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A369BA39186690417C8AC2F /* QRLoginScannerView.swift */; };
 		1ACFE78557432DDD2896028A /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 2462BADA71DA026CC786EB6F /* FirebaseFirestore */; };
 		21E9CE928DD3F273466ADA56 /* DeviceListWiringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 930290400B6843765B6EE3FF /* DeviceListWiringTests.swift */; };
 		2EEB5E251BE1B2993FCF9C25 /* FirebaseDeveloperNote.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EA320E1AAF0A295BF2C7B92 /* FirebaseDeveloperNote.swift */; };
@@ -30,6 +32,7 @@
 		4F074AAA771D8B2079FEFB96 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = BDD24C0513A17C813647F2F7 /* FirebaseMessaging */; };
 		53E3ED966A52F24AC0AABD2E /* UsePingeriOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E925EE8B7336D364BF0DF37 /* UsePingeriOSApp.swift */; };
 		62A36663A7A39AAF0BE8AD77 /* NotificationStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2ED8C0D283F05D043BF585 /* NotificationStatusView.swift */; };
+		6B69909701443ADE5906BB5A /* QRLoginWiringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05EECDE54AEF92D05869AF04 /* QRLoginWiringTests.swift */; };
 		744CC876A50665FD75780F79 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CC34259E8CCC8E2A4ACDB100 /* Assets.xcassets */; };
 		7939A82D2A2669BCBE8CA688 /* UsePingerMacOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F380CB522B881DE65E6416B3 /* UsePingerMacOSApp.swift */; };
 		85AEEC6498FFB033CD5B517C /* NotificationStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAA535D496C74CC00A67CB69 /* NotificationStatusView.swift */; };
@@ -71,6 +74,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		05EECDE54AEF92D05869AF04 /* QRLoginWiringTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRLoginWiringTests.swift; sourceTree = "<group>"; };
 		16A15EF246EA70B3A3F4D963 /* FirebaseWiringTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseWiringTests.swift; sourceTree = "<group>"; };
 		2097CC1D838F6BE0D2C61C61 /* PingerNotifierCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PingerNotifierCore; path = Packages/PingerNotifierCore; sourceTree = SOURCE_ROOT; };
 		21B8E5374ADB56E6372FCA54 /* GoogleService-Info.example.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.example.plist"; sourceTree = "<group>"; };
@@ -79,6 +83,7 @@
 		31A4C06469C098FF81E65024 /* FirestoreDeviceListProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirestoreDeviceListProvider.swift; sourceTree = "<group>"; };
 		35B5C8CB6D9325CBC5FE031E /* UsePingerMacOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = UsePingerMacOS.entitlements; sourceTree = "<group>"; };
 		3968E9B8676CEBDEC2B30388 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		3A369BA39186690417C8AC2F /* QRLoginScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRLoginScannerView.swift; sourceTree = "<group>"; };
 		3FC17B441809AFB8338FDD66 /* NotifierLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotifierLabel.swift; sourceTree = "<group>"; };
 		543FEE091F6A0269A38A30CC /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		692051B56840D029DD4DEB27 /* DeviceListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceListView.swift; sourceTree = "<group>"; };
@@ -88,6 +93,7 @@
 		82566C176E96120718B631B1 /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
 		82AA732C15A8440FF96135F9 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		8E11F9B81D33AB3BB2766A99 /* UsePingerMacOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = UsePingerMacOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8E5482D0E52DF2BD7A2AAA76 /* QRCodeCameraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeCameraView.swift; sourceTree = "<group>"; };
 		8E925EE8B7336D364BF0DF37 /* UsePingeriOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsePingeriOSApp.swift; sourceTree = "<group>"; };
 		90A2F165E51F5188D6A241B0 /* NotifierLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotifierLabel.swift; sourceTree = "<group>"; };
 		92E60C9C97607FC4ADC90463 /* NotificationPermissionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationPermissionManager.swift; sourceTree = "<group>"; };
@@ -188,6 +194,7 @@
 		556D6B063E60BD5A04118AEC /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				05EECDE54AEF92D05869AF04 /* QRLoginWiringTests.swift */,
 				BF813EFE18A1F2A0A62EB74F /* UsePingeriOSTests.swift */,
 			);
 			path = Tests;
@@ -258,6 +265,15 @@
 			);
 			sourceTree = "<group>";
 		};
+		9402835AD07ECA96DD031AD6 /* QRLogin */ = {
+			isa = PBXGroup;
+			children = (
+				8E5482D0E52DF2BD7A2AAA76 /* QRCodeCameraView.swift */,
+				3A369BA39186690417C8AC2F /* QRLoginScannerView.swift */,
+			);
+			path = QRLogin;
+			sourceTree = "<group>";
+		};
 		A900F5A47AEF2CFA5F3529DC /* Resources */ = {
 			isa = PBXGroup;
 			children = (
@@ -324,6 +340,7 @@
 				9986AB0B8CF2F10B637D624B /* NotificationPermissionManager.swift */,
 				3FC17B441809AFB8338FDD66 /* NotifierLabel.swift */,
 				8E925EE8B7336D364BF0DF37 /* UsePingeriOSApp.swift */,
+				9402835AD07ECA96DD031AD6 /* QRLogin */,
 				634DC209B53EE95F545A0571 /* Views */,
 			);
 			path = Sources;
@@ -568,6 +585,8 @@
 				F6725DAF9A135E6343675A3A /* NotificationPermissionManager.swift in Sources */,
 				85AEEC6498FFB033CD5B517C /* NotificationStatusView.swift in Sources */,
 				145E829517E73D1D944EBF02 /* NotifierLabel.swift in Sources */,
+				0E8875D4BF046529B948D294 /* QRCodeCameraView.swift in Sources */,
+				15BD9096721B3AF67F5EA2A6 /* QRLoginScannerView.swift in Sources */,
 				53E3ED966A52F24AC0AABD2E /* UsePingeriOSApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -580,6 +599,7 @@
 				21E9CE928DD3F273466ADA56 /* DeviceListWiringTests.swift in Sources */,
 				B54C0720F25A727120A88EF9 /* FirebaseWiringTests.swift in Sources */,
 				CF66E38382DB7655129DD822 /* FirestoreTimestampFixture.swift in Sources */,
+				6B69909701443ADE5906BB5A /* QRLoginWiringTests.swift in Sources */,
 				B25BB49403CD22BE558FDFD6 /* UsePingeriOSTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

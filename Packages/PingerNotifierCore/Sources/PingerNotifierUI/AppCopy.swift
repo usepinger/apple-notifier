@@ -42,6 +42,39 @@ public enum AppCopy {
         public static func expiresIn(_ countdown: String) -> String { "Expires in \(countdown)" }
     }
 
+    #if os(iOS)
+    /// QR code login. iOS only: no other target has a scanner or a camera permission.
+    public enum QRLogin {
+        public static let button = "Log in with QR code"
+        public static let divider = "or"
+        public static let title = "Scan QR Code"
+        public static let instructions = "On usepinger.com, open Notifier apps and tap Log in with QR code. Then point your camera at the code."
+        public static let websiteLink = "Open usepinger.com/notifier-apps"
+        public static let cancel = "Cancel"
+        public static let signingIn = "Logging in…"
+        public static let tryAgain = "Try Again"
+        public static let scanAgain = "Scan Again"
+        public static let cameraDeniedTitle = "Camera access is off"
+        public static let cameraDeniedBody = "To scan the QR code, turn on Camera for Use Pinger in Settings. You can also cancel and Log In with a Login Code."
+        public static let openSettings = "Open Settings"
+        public static let noCameraTitle = "Camera unavailable"
+        public static let noCameraBody = "This device can't scan a QR code right now. Cancel and Log In with a Login Code instead."
+        /// Same text as `NSCameraUsageDescription` in Targets/iOS/Info.plist.
+        public static let cameraUsage = "Pinger uses the camera to scan the QR code shown on usepinger.com so you can log in."
+
+        public static var all: [String] {
+            [
+                button, divider, title, instructions, websiteLink, cancel, signingIn, tryAgain,
+                scanAgain, cameraDeniedTitle, cameraDeniedBody, openSettings, noCameraTitle,
+                noCameraBody, cameraUsage,
+            ]
+        }
+    }
+
+    /// Where the QR code is shown. Opens in the default browser.
+    public static let notifierAppsURL = URL(string: "https://usepinger.com/notifier-apps")!
+    #endif
+
     public enum Status {
         public static let title = "Use Pinger"
         public static let accountSection = "Account"
@@ -121,7 +154,7 @@ public enum AppCopy {
 
     /// Every string above, for tests.
     public static var all: [String] {
-        [
+        platformStrings + [
             Login.title, Login.intro(), Login.intro(deviceNoun: "iPad"), Login.stepOne,
             Login.stepTwo, Login.stepThree, Login.codeLabel, Login.copy, Login.copied,
             Login.logIn, Login.newCode, Login.tryAgain, Login.gettingCode, Login.waiting,
@@ -148,5 +181,13 @@ public enum AppCopy {
         + DeviceNotificationState.allCases.map(\.label)
         + DeviceNotificationState.allCases.compactMap(\.explanation)
         + PingerNotificationStatus.allCases.map(\.label)
+    }
+
+    private static var platformStrings: [String] {
+        #if os(iOS)
+        return QRLogin.all
+        #else
+        return []
+        #endif
     }
 }
