@@ -90,10 +90,10 @@ public enum JSONValue: Codable, Sendable, Hashable {
     }
 }
 
-// MARK: - Alert status
+// MARK: - Notification status
 
-/// Whether an alert says a device went down or came back up.
-public enum PingerAlertStatus: String, Codable, Sendable, CaseIterable {
+/// Whether a notification says a device went down or came back up.
+public enum PingerNotificationStatus: String, Codable, Sendable, CaseIterable {
     case down
     case up
     case unknown
@@ -115,7 +115,7 @@ public enum PingerAlertStatus: String, Codable, Sendable, CaseIterable {
         switch self {
         case .down: return "Down"
         case .up: return "Back up"
-        case .unknown: return "Alert"
+        case .unknown: return "Notification"
         }
     }
 
@@ -129,9 +129,9 @@ public enum PingerAlertStatus: String, Codable, Sendable, CaseIterable {
     }
 }
 
-// MARK: - PingerAlert
+// MARK: - PingerNotification
 
-/// An alert received from Pinger via APNs.
+/// A notification received from Pinger via APNs.
 ///
 /// Expected payload (custom keys are optional):
 ///
@@ -143,13 +143,13 @@ public enum PingerAlertStatus: String, Codable, Sendable, CaseIterable {
 ///   "status": "down"
 /// }
 /// ```
-public struct PingerAlert: Identifiable, Codable, Sendable, Equatable, Hashable {
+public struct PingerNotification: Identifiable, Codable, Sendable, Equatable, Hashable {
     public let id: String
     public let title: String
     public let body: String
     /// Name of the monitored device, if the payload includes it.
     public let deviceName: String?
-    public let status: PingerAlertStatus
+    public let status: PingerNotificationStatus
     public let receivedAt: Date
     /// The full payload, for debugging and future fields.
     public let rawUserInfo: [String: JSONValue]
@@ -159,7 +159,7 @@ public struct PingerAlert: Identifiable, Codable, Sendable, Equatable, Hashable 
         title: String,
         body: String,
         deviceName: String? = nil,
-        status: PingerAlertStatus = .unknown,
+        status: PingerNotificationStatus = .unknown,
         receivedAt: Date,
         rawUserInfo: [String: JSONValue] = [:]
     ) {
@@ -198,7 +198,7 @@ public struct PingerAlert: Identifiable, Codable, Sendable, Equatable, Hashable 
         body = Self.nonEmpty(body) ?? Self.firstString(in: root, keys: ["body", "message"])
 
         let deviceName = Self.firstString(in: root, keys: ["deviceName", "device_name", "device"])
-        let status = PingerAlertStatus(payloadValue: Self.firstString(in: root, keys: ["status", "state"]))
+        let status = PingerNotificationStatus(payloadValue: Self.firstString(in: root, keys: ["status", "state"]))
 
         guard title != nil || body != nil else { return nil }
 
@@ -209,7 +209,7 @@ public struct PingerAlert: Identifiable, Codable, Sendable, Equatable, Hashable 
 
         self.init(
             id: id,
-            title: title ?? deviceName ?? "Pinger alert",
+            title: title ?? deviceName ?? "Pinger notification",
             body: body ?? "",
             deviceName: deviceName,
             status: status,

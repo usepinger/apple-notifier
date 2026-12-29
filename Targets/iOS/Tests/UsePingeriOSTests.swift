@@ -1,5 +1,6 @@
 import Foundation
 import PingerNotifierCore
+import PingerNotifierUI
 import Testing
 @testable import UsePingeriOS
 
@@ -64,10 +65,10 @@ struct UsePingeriOSTests {
     }
 
     @Test func permissionStatusMapping() {
-        #expect(NotificationPermissionManager.Status(.authorized).allowsAlerts)
-        #expect(NotificationPermissionManager.Status(.provisional).allowsAlerts)
-        #expect(!NotificationPermissionManager.Status(.denied).allowsAlerts)
-        #expect(!NotificationPermissionManager.Status(.notDetermined).allowsAlerts)
+        #expect(NotificationPermissionManager.Status(.authorized).allowsNotifications)
+        #expect(NotificationPermissionManager.Status(.provisional).allowsNotifications)
+        #expect(!NotificationPermissionManager.Status(.denied).allowsNotifications)
+        #expect(!NotificationPermissionManager.Status(.notDetermined).allowsNotifications)
         #expect(NotificationPermissionManager.Status(.denied).label == "Off")
     }
 
@@ -76,7 +77,8 @@ struct UsePingeriOSTests {
     }
 
     @Test func copyUsesProductTerms() {
-        let bannedPhrases = ["device code", "device name", "api key", "hubitat"]
+        // "alert" also covers "alerts"; this app only ever says "notification".
+        let bannedPhrases = ["alert", "device code", "device name", "api key", "hubitat", "stop"]
         for text in AppCopy.all {
             for phrase in bannedPhrases {
                 #expect(!text.lowercased().contains(phrase), "\"\(text)\" contains \"\(phrase)\"")
@@ -85,8 +87,18 @@ struct UsePingeriOSTests {
         }
         #expect(AppCopy.Login.codeLabel == "Login Code")
         #expect(AppCopy.Login.logIn == "Log In")
+        #expect(AppCopy.Login.intro().contains("this iPhone"))
         #expect(AppCopy.Status.aboutNote.contains("Pinger clients"))
         #expect(AppCopy.Status.aboutNote.contains("usepinger.com"))
+        #expect(AppCopy.Status.recentNotificationsSection == "Recent Notifications")
+        #expect(AppCopy.Status.noNotificationsTitle == "No notifications yet")
+        #expect(AppCopy.Status.pushUploaded == "Ready for notifications")
+        #expect(AppCopy.Status.deniedHelp.contains("Settings"))
+    }
+
+    @Test func websiteLinkPointsToDashboard() {
+        #expect(AppCopy.websiteURL.absoluteString == "https://usepinger.com/dashboard")
+        #expect(AppCopy.Status.website == "Open usepinger.com")
     }
 
     private func containsWord(_ word: String, in text: String) -> Bool {

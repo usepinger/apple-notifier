@@ -1,4 +1,5 @@
 import Observation
+import PingerNotifierUI
 import UIKit
 import UserNotifications
 
@@ -6,43 +7,8 @@ import UserNotifications
 @MainActor
 @Observable
 final class NotificationPermissionManager {
-    enum Status: Equatable, Sendable {
-        case unknown
-        case notDetermined
-        case denied
-        case authorized
-        case provisional
-        case ephemeral
-
-        init(_ status: UNAuthorizationStatus) {
-            switch status {
-            case .notDetermined: self = .notDetermined
-            case .denied: self = .denied
-            case .authorized: self = .authorized
-            case .provisional: self = .provisional
-            case .ephemeral: self = .ephemeral
-            @unknown default: self = .unknown
-            }
-        }
-
-        var allowsAlerts: Bool {
-            switch self {
-            case .authorized, .provisional, .ephemeral: return true
-            case .unknown, .notDetermined, .denied: return false
-            }
-        }
-
-        var label: String {
-            switch self {
-            case .unknown: return "Checking"
-            case .notDetermined: return "Not turned on"
-            case .denied: return "Off"
-            case .authorized: return "On"
-            case .provisional: return "Delivered quietly"
-            case .ephemeral: return "On for now"
-            }
-        }
-    }
+    /// Shared with the other platforms; see PingerNotifierUI.
+    typealias Status = NotificationPermissionStatus
 
     private(set) var status: Status = .unknown
     private(set) var lastError: String?

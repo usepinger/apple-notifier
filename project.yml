@@ -1,7 +1,10 @@
 # XcodeGen spec for UsePinger.xcodeproj.
 # Regenerate after editing:  xcodegen generate
 #
-# Every app target links the same local package, Packages/PingerNotifierCore.
+# Every app target links the same local package, Packages/PingerNotifierCore, and both of
+# its products: PingerNotifierCore (models, networking, Log In) and PingerNotifierUI (shared
+# SwiftUI views and copy). Platform-specific code (UIApplication/NSApplication, permission
+# managers, pasteboard) stays in Targets/<platform>/Sources.
 # To add watchOS, tvOS, or macOS: create Targets/<platform>/, then uncomment the
 # matching template at the bottom of `targets:`. Nothing else moves.
 
@@ -51,6 +54,8 @@ targets:
     dependencies:
       - package: PingerNotifierCore
         product: PingerNotifierCore
+      - package: PingerNotifierCore
+        product: PingerNotifierUI
     settings:
       base:
         PRODUCT_NAME: UsePingeriOS
@@ -102,6 +107,8 @@ targets:
   #   dependencies:
   #     - package: PingerNotifierCore
   #       product: PingerNotifierCore
+  #     - package: PingerNotifierCore
+  #       product: PingerNotifierUI
   #   settings:
   #     base:
   #       PRODUCT_NAME: UsePingerWatchOS
@@ -145,6 +152,8 @@ targets:
   #   dependencies:
   #     - package: PingerNotifierCore
   #       product: PingerNotifierCore
+  #     - package: PingerNotifierCore
+  #       product: PingerNotifierUI
   #   settings:
   #     base:
   #       PRODUCT_NAME: UsePingerTVOS
@@ -189,6 +198,8 @@ targets:
   #   dependencies:
   #     - package: PingerNotifierCore
   #       product: PingerNotifierCore
+  #     - package: PingerNotifierCore
+  #       product: PingerNotifierUI
   #   settings:
   #     base:
   #       PRODUCT_NAME: UsePingerMacOS

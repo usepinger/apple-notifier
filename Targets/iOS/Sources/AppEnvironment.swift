@@ -1,5 +1,6 @@
 import Foundation
 import PingerNotifierCore
+import PingerNotifierUI
 
 /// Builds and owns the app's shared objects.
 ///
@@ -48,7 +49,7 @@ struct PreviewPingerAPIClient: PingerAPIClientProtocol {
             pollToken: "preview",
             expiresAt: now.addingTimeInterval(300),
             expiresInSeconds: 300,
-            activateURL: URL(string: "https://usepinger.com/activate")!,
+            activateURL: AppCopy.activateURL,
             mintedAt: now
         )
     }

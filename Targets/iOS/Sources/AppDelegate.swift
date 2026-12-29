@@ -1,4 +1,5 @@
 import PingerNotifierCore
+import PingerNotifierUI
 import UIKit
 import UserNotifications
 
@@ -21,7 +22,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         Task {
             // If notifications are already allowed, refresh the APNs token on every launch.
             await environment.permissions.refresh()
-            if environment.permissions.status.allowsAlerts {
+            if environment.permissions.status.allowsNotifications {
                 environment.permissions.registerForRemoteNotifications()
             }
         }
@@ -53,13 +54,13 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 
     // MARK: UNUserNotificationCenterDelegate
 
-    /// Show alerts while the app is open, and add them to the recent list.
+    /// Show notifications while the app is open, and add them to the recent list.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        if let alert = PingerAlert(userInfo: notification.request.content.userInfo, receivedAt: notification.date) {
-            await record(alert)
+        if let received = PingerNotification(userInfo: notification.request.content.userInfo, receivedAt: notification.date) {
+            await record(received)
         }
         return [.banner, .list, .sound]
     }
@@ -70,12 +71,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         didReceive response: UNNotificationResponse
     ) async {
         let notification = response.notification
-        if let alert = PingerAlert(userInfo: notification.request.content.userInfo, receivedAt: notification.date) {
-            await record(alert)
+        if let received = PingerNotification(userInfo: notification.request.content.userInfo, receivedAt: notification.date) {
+            await record(received)
         }
     }
 
-    private func record(_ alert: PingerAlert) {
-        environment.registrationStore.record(alert)
+    private func record(_ notification: PingerNotification) {
+        environment.registrationStore.record(notification)
     }
 }
