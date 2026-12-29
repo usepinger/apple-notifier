@@ -30,11 +30,22 @@ struct RootView: View {
             }
         }
         .animation(.default, value: environment.activation.isSignedIn)
-        .task(id: scenePhase) {
-            // The user may change notification settings while the app is in the background.
+        #if DEBUG
+        .safeAreaInset(edge: .bottom) { FirebaseDeveloperNote(environment: environment) }
+        #endif
+        .task(id: ScenePushTrigger(phase: scenePhase, isSignedIn: environment.activation.isSignedIn)) {
+            // The user may change notification settings while the app is in the background, and
+            // push registration starts once they're signed in with notifications allowed.
             if scenePhase == .active {
                 await environment.permissions.refresh()
+                environment.registerForPushIfReady()
             }
         }
     }
+}
+
+/// Re-runs the permission check when the scene becomes active or the user signs in or out.
+private struct ScenePushTrigger: Equatable {
+    let phase: ScenePhase
+    let isSignedIn: Bool
 }

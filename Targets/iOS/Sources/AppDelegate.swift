@@ -5,14 +5,12 @@ import UserNotifications
 
 /// Handles APNs registration and incoming notifications.
 ///
-/// Firebase setup (once `GoogleService-Info.plist` is added):
-/// call `FirebaseApp.configure()` at the top of `didFinishLaunching`, set
-/// `Messaging.messaging().apnsToken = deviceToken` in `didRegister...`, and forward
-/// `messaging(_:didReceiveRegistrationToken:)` to
-/// `registrationStore.didReceiveFCMToken(_:session:)`.
+/// Firebase (when `GoogleService-Info.plist` is bundled) is configured by
+/// `AppEnvironment.live()`. Swizzling is off, so the APNs token is passed to Firebase Messaging
+/// in `didRegisterForRemoteNotificationsWithDeviceToken`.
 @MainActor
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
-    let environment = AppEnvironment()
+    let environment = AppEnvironment.live()
 
     func application(
         _ application: UIApplication,
@@ -20,11 +18,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     ) -> Bool {
         UNUserNotificationCenter.current().delegate = self
         Task {
-            // If notifications are already allowed, refresh the APNs token on every launch.
+            // Signed in with notifications allowed: refresh the APNs (and FCM) token every launch.
             await environment.permissions.refresh()
-            if environment.permissions.status.allowsNotifications {
-                environment.permissions.registerForRemoteNotifications()
-            }
+            environment.registerForPushIfReady()
         }
         return true
     }
@@ -36,10 +32,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
     ) {
         Task {
-            await environment.registrationStore.didRegisterForRemoteNotifications(
-                deviceToken: deviceToken,
-                session: environment.activation.session
-            )
+            await environment.didRegisterForRemoteNotifications(deviceToken: deviceToken)
         }
     }
 

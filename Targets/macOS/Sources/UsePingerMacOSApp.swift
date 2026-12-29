@@ -59,6 +59,11 @@ struct NotifierCommands: Commands {
 struct RootView: View {
     let environment: AppEnvironment
 
+    private func refreshAndRegister() async {
+        await environment.permissions.refresh()
+        environment.registerForPushIfReady()
+    }
+
     var body: some View {
         Group {
             if environment.activation.isSignedIn {
@@ -73,10 +78,14 @@ struct RootView: View {
         }
         .navigationTitle(environment.activation.isSignedIn ? AppCopy.Status.title : AppCopy.Login.title)
         .animation(.default, value: environment.activation.isSignedIn)
-        .task { await environment.permissions.refresh() }
+        #if DEBUG
+        .safeAreaInset(edge: .bottom) { FirebaseDeveloperNote(environment: environment) }
+        #endif
+        // Push registration starts once the user is signed in with notifications allowed.
+        .task(id: environment.activation.isSignedIn) { await refreshAndRegister() }
         // The user may change notification settings in System Settings while the app is inactive.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            Task { await environment.permissions.refresh() }
+            Task { await refreshAndRegister() }
         }
     }
 }

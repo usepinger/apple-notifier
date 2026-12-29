@@ -19,6 +19,7 @@ DerivedData/
 *.dSYM.zip
 *.dSYM
 
+
 # Firebase & local secrets
 GoogleService-Info.plist
 *.p8
@@ -26,3 +27,4 @@ GoogleService-Info.plist
 *.mobileprovision
 .env
 .env.local
+*.profraw

@@ -17,6 +17,10 @@ public enum PingerAPIError: Error, Sendable, Equatable, LocalizedError {
     case decoding(String)
     /// The request did not reach the server (offline, timeout, cancelled).
     case transport(String)
+    /// No Firebase ID token is available (not signed in to Firebase Auth).
+    case notSignedIn
+    /// The push token is empty, too long, or contains whitespace. Never sent.
+    case invalidPushToken
 
     public var errorDescription: String? {
         switch self {
@@ -28,6 +32,10 @@ public enum PingerAPIError: Error, Sendable, Equatable, LocalizedError {
             return "Something went wrong talking to usepinger.com. Try again."
         case .transport:
             return "Can't reach usepinger.com. Check your connection and try again."
+        case .notSignedIn:
+            return "Your sign-in has expired. Sign out, then Log In again."
+        case .invalidPushToken:
+            return "This app didn't get a valid push token. Try again later."
         }
     }
 
@@ -38,7 +46,7 @@ public enum PingerAPIError: Error, Sendable, Equatable, LocalizedError {
             return true
         case .server(let code, _), .unexpectedStatusCode(let code):
             return code >= 500 || code == 429
-        case .invalidLogin, .invalidResponse, .decoding:
+        case .invalidLogin, .invalidResponse, .decoding, .notSignedIn, .invalidPushToken:
             return false
         }
     }

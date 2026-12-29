@@ -139,6 +139,16 @@ struct UsePingerMacOSTests {
         #expect(AppCopy.Status.website == "Open usepinger.com")
     }
 
+    @Test func pushTokenLabelUsesComputerName() {
+        #expect(NotifierLabel.label(computerName: "Mark’s MacBook Pro") == "Use Pinger (Mark's MacBook Pro)")
+        #expect(NotifierLabel.label(computerName: nil) == "Use Pinger (Mac)")
+        #expect(NotifierLabel.label(computerName: "🚀") == "Use Pinger (Mac)")
+        let long = NotifierLabel.label(computerName: String(repeating: "Studio ", count: 20))
+        #expect(long.utf16.count <= 64)
+        #expect(long.hasSuffix(")"))
+        #expect(!long.contains(" )"))
+    }
+
     private func containsWord(_ word: String, in text: String) -> Bool {
         text.split(whereSeparator: { !$0.isLetter }).contains { $0 == Substring(word) }
     }
