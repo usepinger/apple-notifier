@@ -88,6 +88,9 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         FirebaseAppDelegateProxyEnabled: false
+        # QR code login scans the code shown on usepinger.com. iOS only: no other target
+        # uses the camera. Keep in sync with AppCopy.QRLogin.cameraUsage.
+        NSCameraUsageDescription: "Pinger uses the camera to scan the QR code shown on usepinger.com so you can log in."
     postCompileScripts:
       - name: Bundle GoogleService-Info.plist
         basedOnDependencyAnalysis: false

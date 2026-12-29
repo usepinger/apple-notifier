@@ -3,9 +3,14 @@ import PingerNotifierUI
 import SwiftUI
 import UIKit
 
-/// Shows a Login Code the user enters at usepinger.com/activate.
+/// Shows a Login Code the user enters at usepinger.com/activate, or opens the QR code
+/// scanner (iOS only) to log in with the code shown on usepinger.com.
 struct LoginView: View {
     let viewModel: ActivationViewModel
+    /// Builds the view model for one QR code scanner session.
+    let makeQRLogin: @MainActor () -> QRLoginViewModel
+
+    @State private var qrLogin: QRLoginViewModel?
 
     private var deviceNoun: String {
         UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"
@@ -27,7 +32,21 @@ struct LoginView: View {
             }
             .navigationTitle(AppCopy.Login.title)
         }
+        // A full-screen cover also triggers onDisappear here, so this must not close the
+        // scanner. No Login Code is in progress while the scanner is open.
         .onDisappear { viewModel.cancelPolling() }
+        .fullScreenCover(isPresented: isScanning) {
+            if let qrLogin {
+                QRLoginScannerView(qrLogin: qrLogin) { self.qrLogin = nil }
+            }
+        }
+    }
+
+    private var isScanning: Binding<Bool> {
+        Binding(
+            get: { qrLogin != nil },
+            set: { if !$0 { qrLogin = nil } }
+        )
     }
 
     @ViewBuilder
@@ -35,6 +54,7 @@ struct LoginView: View {
         switch viewModel.state {
         case .idle:
             primaryButton(AppCopy.Login.logIn) { viewModel.startLogin() }
+            qrLoginOption
 
         case .minting:
             HStack(spacing: 12) {
@@ -53,10 +73,37 @@ struct LoginView: View {
         case .expired:
             message(AppCopy.Login.expired, systemImage: "clock.badge.exclamationmark")
             primaryButton(AppCopy.Login.newCode) { viewModel.refreshCode() }
+            qrLoginOption
 
         case .error(let text):
             message(text, systemImage: "exclamationmark.triangle")
             primaryButton(AppCopy.Login.tryAgain) { viewModel.startLogin() }
+            qrLoginOption
+        }
+    }
+
+    // MARK: QR code
+
+    /// "or" and the Log in with QR code button, shown whenever no Login Code is in progress.
+    private var qrLoginOption: some View {
+        VStack(spacing: 24) {
+            HStack(spacing: 12) {
+                VStack { Divider() }
+                Text(AppCopy.QRLogin.divider)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                VStack { Divider() }
+            }
+            .accessibilityHidden(true)
+
+            Button {
+                qrLogin = makeQRLogin()
+            } label: {
+                Label(AppCopy.QRLogin.button, systemImage: "qrcode.viewfinder")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
         }
     }
 
@@ -123,6 +170,9 @@ struct LoginView: View {
 
 #if DEBUG
 #Preview("Idle") {
-    LoginView(viewModel: .preview())
+    let activation = ActivationViewModel.preview()
+    LoginView(viewModel: activation) {
+        QRLoginViewModel(redeemer: PreviewQRLoginRedeemer(), activation: activation)
+    }
 }
 #endif

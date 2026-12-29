@@ -22,6 +22,11 @@ final class AppEnvironment {
     /// The signed-in user's monitored devices (read-only). Follows ``ActivationViewModel/session``.
     let deviceList: DeviceListViewModel
     let navigation = AppNavigation()
+    #if os(iOS)
+    /// QR code login (iOS only): redeems scanned codes with `POST /v1/qr-login/redeem` on the
+    /// same API host as Log In.
+    let qrLoginRedeemer: any QRLoginRedeeming
+    #endif
 
     private var firebaseServices: FirebaseServices?
 
@@ -51,6 +56,9 @@ final class AppEnvironment {
             registrationStore: registrationStore
         )
         self.deviceList = DeviceListViewModel(provider: deviceListProvider)
+        #if os(iOS)
+        self.qrLoginRedeemer = (apiClient as? any QRLoginRedeeming) ?? URLSessionPingerAPIClient()
+        #endif
         followSession()
     }
 
@@ -88,6 +96,14 @@ final class AppEnvironment {
         environment.firebaseServices = FirebaseServices(environment: environment)
         return environment
     }
+
+    #if os(iOS)
+    /// A new QR code login for one scanner session. It signs in through ``activation``, the
+    /// same path as a Login Code.
+    func makeQRLogin() -> QRLoginViewModel {
+        QRLoginViewModel(redeemer: qrLoginRedeemer, activation: activation)
+    }
+    #endif
 
     /// Whether this build signs in with Firebase Auth and uploads push tokens.
     var isFirebaseConfigured: Bool { firebaseServices != nil }
@@ -171,6 +187,15 @@ struct PreviewPingerAPIClient: PingerAPIClientProtocol {
         .pending
     }
 }
+
+#if os(iOS)
+/// Offline QR code redeemer for SwiftUI previews: every code is already used.
+struct PreviewQRLoginRedeemer: QRLoginRedeeming {
+    func redeemQRLogin(token: String) async throws -> ApprovedLogin {
+        throw QRLoginError.used
+    }
+}
+#endif
 
 /// Offline device list for SwiftUI previews and tests: one device in each state.
 struct PreviewDeviceListProvider: DeviceListProviding {

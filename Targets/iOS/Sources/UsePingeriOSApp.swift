@@ -23,7 +23,7 @@ struct RootView: View {
             if environment.activation.isSignedIn {
                 SignedInView(environment: environment)
             } else {
-                LoginView(viewModel: environment.activation)
+                LoginView(viewModel: environment.activation, makeQRLogin: environment.makeQRLogin)
             }
         }
         .animation(.default, value: environment.activation.isSignedIn)

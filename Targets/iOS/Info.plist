@@ -20,5 +20,7 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>FirebaseAppDelegateProxyEnabled</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>Pinger uses the camera to scan the QR code shown on usepinger.com so you can log in.</string>
 </dict>
 </plist>

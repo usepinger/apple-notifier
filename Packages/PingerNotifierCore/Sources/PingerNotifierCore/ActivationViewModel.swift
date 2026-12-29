@@ -203,15 +203,28 @@ public final class ActivationViewModel {
 
     private func complete(_ login: ApprovedLogin) async {
         do {
-            let uid = try await authExchanger.signIn(withCustomToken: login.customToken, uid: login.uid)
-            let newSession = NotifierSession(uid: uid, platform: platform, signedInAt: now())
-            sessionStore.saveSession(newSession)
-            session = newSession
-            state = .approved(login)
-            await registrationStore?.uploadIfNeeded(for: newSession)
+            try await signIn(with: login)
         } catch {
             state = .error(Self.message(for: error))
         }
+    }
+
+    /// Signs in with a login approved some other way (QR code login), the same way an approved
+    /// Login Code does: exchanges the custom token, saves the session, and uploads the FCM token.
+    /// Stops any Login Code in progress. On failure, ``state`` is left as it was and the error
+    /// is thrown so the caller can show it.
+    public func completeLogin(_ login: ApprovedLogin) async throws {
+        cancelTask()
+        try await signIn(with: login)
+    }
+
+    private func signIn(with login: ApprovedLogin) async throws {
+        let uid = try await authExchanger.signIn(withCustomToken: login.customToken, uid: login.uid)
+        let newSession = NotifierSession(uid: uid, platform: platform, signedInAt: now())
+        sessionStore.saveSession(newSession)
+        session = newSession
+        state = .approved(login)
+        await registrationStore?.uploadIfNeeded(for: newSession)
     }
 
     private func finishTaskIfCurrent() {

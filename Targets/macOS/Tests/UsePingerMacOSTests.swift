@@ -18,6 +18,11 @@ struct UsePingerMacOSTests {
         #expect(Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String == "Use Pinger")
     }
 
+    @Test func noCameraAccessOnMac() {
+        // QR code login is iOS only: the Mac app never asks for the camera.
+        #expect(Bundle.main.object(forInfoDictionaryKey: "NSCameraUsageDescription") == nil)
+    }
+
     @Test func testBundleIdentifier() {
         let bundle = Bundle(for: BundleToken.self)
         #expect(bundle.bundleIdentifier == "com.usepinger.notifier.macos.tests")
