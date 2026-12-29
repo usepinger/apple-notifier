@@ -6,8 +6,9 @@ import Observation
 /// 1. ``startLogin()`` mints a Login Code (`POST /v1/activate/mint`).
 /// 2. The user enters it at usepinger.com/activate and taps Log In.
 /// 3. The view model polls `GET /v1/activate/status` until the code is approved or expires.
-/// 4. On approval it exchanges the custom token, saves a ``NotifierSession``, and uploads the
-///    push token through ``NotificationRegistrationStore``.
+/// 4. On approval it exchanges the custom token (Firebase Auth `signIn(withCustomToken:)`),
+///    saves a ``NotifierSession``, and uploads the FCM token through
+///    ``NotificationRegistrationStore``.
 @MainActor
 @Observable
 public final class ActivationViewModel {
@@ -50,7 +51,34 @@ public final class ActivationViewModel {
         self.registrationStore = registrationStore
         self.pollInterval = pollInterval
         self.now = now
-        self.session = sessionStore.loadSession()
+        self.session = Self.restoreSession(
+            saved: sessionStore.loadSession(),
+            authExchanger: authExchanger,
+            sessionStore: sessionStore,
+            platform: platform,
+            now: now
+        )
+    }
+
+    /// Picks the session to start with. When the exchanger persists its own sign-in (Firebase
+    /// Auth), it wins: no Firebase user means signed out, and a Firebase user without a matching
+    /// saved session gets a new one. Otherwise the saved session is used as is.
+    private static func restoreSession(
+        saved: NotifierSession?,
+        authExchanger: any AuthTokenExchanging,
+        sessionStore: any NotifierSessionStoring,
+        platform: NotifierPlatform,
+        now: () -> Date
+    ) -> NotifierSession? {
+        guard authExchanger.persistsSignIn else { return saved }
+        guard let uid = authExchanger.currentUserID() else {
+            if saved != nil { sessionStore.clearSession() }
+            return nil
+        }
+        if let saved, saved.uid == uid { return saved }
+        let restored = NotifierSession(uid: uid, platform: platform, signedInAt: now())
+        sessionStore.saveSession(restored)
+        return restored
     }
 
     /// The Login Code being shown, if any.
@@ -86,10 +114,27 @@ public final class ActivationViewModel {
         }
     }
 
-    /// Signs out and clears the saved session.
+    /// Removes this device's push token from the account (best effort, while the ID token is
+    /// still valid), signs out of Firebase Auth, and clears the saved session.
     public func signOut() async {
         cancelPolling()
+        if let session {
+            await registrationStore?.unregister(for: session)
+        }
         try? await authExchanger.signOut()
+        clearLocalSession()
+    }
+
+    /// Call when the auth provider reports a change (Firebase Auth's state listener). If the
+    /// provider signed the user out on its own (for example, the account was disabled or the
+    /// sign-in was revoked), the local session is cleared too. Sign-ins are handled by Log In.
+    public func authUserDidChange(uid: String?) {
+        guard authExchanger.persistsSignIn, uid == nil, session != nil else { return }
+        cancelPolling()
+        clearLocalSession()
+    }
+
+    private func clearLocalSession() {
         sessionStore.clearSession()
         registrationStore?.markNeedsUpload()
         session = nil

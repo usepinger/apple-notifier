@@ -2,9 +2,17 @@
 # Regenerate after editing:  xcodegen generate
 #
 # Every app target links the same local package, Packages/PingerNotifierCore, and both of
-# its products: PingerNotifierCore (models, networking, Log In) and PingerNotifierUI (shared
-# SwiftUI views and copy). Platform-specific code (UIApplication/NSApplication, permission
-# managers, pasteboard) stays in Targets/<platform>/Sources.
+# its products: PingerNotifierCore (models, networking, Log In, push token upload) and
+# PingerNotifierUI (shared SwiftUI views and copy). Platform-specific code
+# (UIApplication/NSApplication, permission managers, pasteboard) stays in
+# Targets/<platform>/Sources. Targets/Shared/Sources (AppEnvironment and the Firebase glue)
+# is compiled into the iOS and macOS apps.
+#
+# Firebase (firebase-ios-sdk: FirebaseAuth, FirebaseMessaging) is linked into the iOS and
+# macOS apps only; the core package stays Firebase-free. GoogleService-Info.plist is gitignored
+# and optional: the "Bundle GoogleService-Info.plist" build phase copies
+# Targets/<platform>/Firebase/GoogleService-Info.plist into the app if it exists. Without it the
+# app builds and runs with Firebase off (see README.md > Firebase setup).
 # To add watchOS or tvOS: create Targets/<platform>/, then uncomment the
 # matching template at the bottom of `targets:`. Nothing else moves.
 
@@ -35,6 +43,11 @@ settings:
 packages:
   PingerNotifierCore:
     path: Packages/PingerNotifierCore
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    # Up to the next major version. Resolved versions are pinned in
+    # UsePinger.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved.
+    from: "13.0.0"
 
 targets:
   # ---------------------------------------------------------------------------
@@ -46,16 +59,53 @@ targets:
     deploymentTarget: "17.0"
     sources:
       - path: Targets/iOS/Sources
+      - path: Targets/Shared/Sources
       - path: Targets/iOS/Resources
         excludes:
           - "*.entitlements"
       - path: Targets/iOS/Resources/UsePingeriOS.entitlements
+        buildPhase: none
+      # Only the example is referenced, so adding the real plist never changes the project file.
+      - path: Targets/iOS/Firebase/GoogleService-Info.example.plist
         buildPhase: none
     dependencies:
       - package: PingerNotifierCore
         product: PingerNotifierCore
       - package: PingerNotifierCore
         product: PingerNotifierUI
+      - package: Firebase
+        product: FirebaseAuth
+      - package: Firebase
+        product: FirebaseMessaging
+    info:
+      # Merged with the generated Info.plist (GENERATE_INFOPLIST_FILE). Swizzling is off; the
+      # app delegate passes the APNs token to Firebase Messaging itself.
+      path: Targets/iOS/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        FirebaseAppDelegateProxyEnabled: false
+    postCompileScripts:
+      - name: Bundle GoogleService-Info.plist
+        basedOnDependencyAnalysis: false
+        # Declared so user script sandboxing lets the script read it. A missing input is fine.
+        inputFiles:
+          - $(SRCROOT)/Targets/iOS/Firebase/GoogleService-Info.plist
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist
+        script: |
+          # Optional and gitignored. Without it the app runs with Firebase off.
+          set -eu
+          src="$SRCROOT/Targets/iOS/Firebase/GoogleService-Info.plist"
+          dest="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist"
+          if [ -f "$src" ]; then
+            mkdir -p "$(dirname "$dest")"
+            cp "$src" "$dest"
+            echo "Bundled $src"
+          else
+            rm -f "$dest"
+            echo "No Targets/iOS/Firebase/GoogleService-Info.plist; building with Firebase off."
+          fi
     settings:
       base:
         PRODUCT_NAME: UsePingeriOS
@@ -84,6 +134,7 @@ targets:
     deploymentTarget: "17.0"
     sources:
       - path: Targets/iOS/Tests
+      - path: Targets/Shared/Tests
     dependencies:
       # PingerNotifierCore is linked into the host app; the hosted test bundle uses it from there.
       - target: UsePingeriOS
@@ -104,16 +155,53 @@ targets:
     deploymentTarget: "14.0"
     sources:
       - path: Targets/macOS/Sources
+      - path: Targets/Shared/Sources
       - path: Targets/macOS/Resources
         excludes:
           - "*.entitlements"
       - path: Targets/macOS/Resources/UsePingerMacOS.entitlements
+        buildPhase: none
+      # Only the example is referenced, so adding the real plist never changes the project file.
+      - path: Targets/macOS/Firebase/GoogleService-Info.example.plist
         buildPhase: none
     dependencies:
       - package: PingerNotifierCore
         product: PingerNotifierCore
       - package: PingerNotifierCore
         product: PingerNotifierUI
+      - package: Firebase
+        product: FirebaseAuth
+      - package: Firebase
+        product: FirebaseMessaging
+    info:
+      # Merged with the generated Info.plist (GENERATE_INFOPLIST_FILE). Swizzling is off; the
+      # app delegate passes the APNs token to Firebase Messaging itself.
+      path: Targets/macOS/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        FirebaseAppDelegateProxyEnabled: false
+    postCompileScripts:
+      - name: Bundle GoogleService-Info.plist
+        basedOnDependencyAnalysis: false
+        # Declared so user script sandboxing lets the script read it. A missing input is fine.
+        inputFiles:
+          - $(SRCROOT)/Targets/macOS/Firebase/GoogleService-Info.plist
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist
+        script: |
+          # Optional and gitignored. Without it the app runs with Firebase off.
+          set -eu
+          src="$SRCROOT/Targets/macOS/Firebase/GoogleService-Info.plist"
+          dest="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist"
+          if [ -f "$src" ]; then
+            mkdir -p "$(dirname "$dest")"
+            cp "$src" "$dest"
+            echo "Bundled $src"
+          else
+            rm -f "$dest"
+            echo "No Targets/macOS/Firebase/GoogleService-Info.plist; building with Firebase off."
+          fi
     settings:
       base:
         PRODUCT_NAME: UsePingerMacOS
@@ -137,6 +225,7 @@ targets:
     deploymentTarget: "14.0"
     sources:
       - path: Targets/macOS/Tests
+      - path: Targets/Shared/Tests
     dependencies:
       # PingerNotifierCore is linked into the host app; the hosted test bundle uses it from there.
       - target: UsePingerMacOS

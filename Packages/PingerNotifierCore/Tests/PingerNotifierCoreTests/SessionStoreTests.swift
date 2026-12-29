@@ -94,42 +94,107 @@ struct NotificationRegistrationStoreTests {
         let store = NotificationRegistrationStore(storage: storage, uploader: uploader)
 
         await store.didRegisterForRemoteNotifications(deviceToken: token, session: nil)
+        await store.didReceiveFCMToken("fcm-1", session: nil)
 
         #expect(store.status == .registered)
         #expect(store.registration?.apnsToken == "deadbeef")
         #expect(storage.loadPushTokenRegistration()?.apnsToken == "deadbeef")
+        #expect(storage.loadPushTokenRegistration()?.fcmToken == "fcm-1")
         #expect(await uploader.count == 0)
     }
 
-    @Test func uploadsTokenWithSessionOnce() async {
+    @Test func apnsTokenAloneIsNeverUploaded() async {
+        // Without Firebase there is no FCM token, so nothing goes to the backend.
+        let uploader = RecordingUploader()
+        let store = NotificationRegistrationStore(storage: InMemoryNotifierSessionStore(), uploader: uploader)
+
+        await store.didRegisterForRemoteNotifications(deviceToken: token, session: session)
+
+        #expect(store.status == .registered)
+        #expect(await uploader.count == 0)
+    }
+
+    @Test func withoutUploaderTokensStayLocal() async {
+        let store = NotificationRegistrationStore(storage: InMemoryNotifierSessionStore())
+        #expect(!store.canUpload)
+
+        await store.didRegisterForRemoteNotifications(deviceToken: token, session: session)
+        await store.didReceiveFCMToken("fcm-1", session: session)
+
+        #expect(store.status == .registered)
+        #expect(store.registration?.isUploaded == false)
+    }
+
+    @Test func uploadsFCMTokenWithSessionOnce() async {
         let storage = InMemoryNotifierSessionStore()
         let uploader = RecordingUploader()
         let store = NotificationRegistrationStore(storage: storage, uploader: uploader)
+        #expect(store.canUpload)
 
         await store.didRegisterForRemoteNotifications(deviceToken: token, session: session)
+        await store.didReceiveFCMToken("fcm-1", session: session)
         #expect(store.status == .uploaded)
         #expect(storage.loadPushTokenRegistration()?.isUploaded == true)
+        #expect(storage.loadPushTokenRegistration()?.uploadedUID == "user-1")
 
-        // Same token again: no second upload.
+        // Same tokens again: no second upload.
+        await store.didReceiveFCMToken("fcm-1", session: session)
         await store.didRegisterForRemoteNotifications(deviceToken: token, session: session)
         #expect(await uploader.count == 1)
-
-        // New token: uploads again.
-        await store.didRegisterForRemoteNotifications(deviceToken: Data([0x01]), session: session)
-        #expect(await uploader.count == 2)
-        #expect(store.registration?.apnsToken == "01")
+        #expect(await uploader.uploads.first?.token == "fcm-1")
     }
 
-    @Test func fcmTokenTriggersReupload() async {
+    @Test func fcmTokenRefreshReuploads() async {
         let uploader = RecordingUploader()
         let store = NotificationRegistrationStore(storage: InMemoryNotifierSessionStore(), uploader: uploader)
-        await store.didRegisterForRemoteNotifications(deviceToken: token, session: session)
+        await store.didReceiveFCMToken("fcm-1", session: session)
+
+        await store.didReceiveFCMToken("fcm-2", session: session)
+
+        #expect(await uploader.uploads.map(\.token) == ["fcm-1", "fcm-2"])
+        #expect(store.registration?.fcmToken == "fcm-2")
+        #expect(store.status == .uploaded)
+    }
+
+    @Test func fcmTokenBeforeAPNsTokenIsKept() async {
+        let uploader = RecordingUploader()
+        let store = NotificationRegistrationStore(storage: InMemoryNotifierSessionStore(), uploader: uploader)
 
         await store.didReceiveFCMToken("fcm-1", session: session)
 
-        #expect(await uploader.count == 2)
+        #expect(store.registration?.apnsToken == nil)
         #expect(store.registration?.fcmToken == "fcm-1")
-        #expect(store.status == .uploaded)
+        #expect(await uploader.count == 1)
+    }
+
+    @Test func differentUserUploadsAgain() async {
+        let uploader = RecordingUploader()
+        let store = NotificationRegistrationStore(storage: InMemoryNotifierSessionStore(), uploader: uploader)
+        await store.didReceiveFCMToken("fcm-1", session: session)
+
+        let other = NotifierSession(uid: "user-2", platform: .ios, signedInAt: Date())
+        await store.uploadIfNeeded(for: other)
+
+        #expect(await uploader.uploads.map(\.session.uid) == ["user-1", "user-2"])
+    }
+
+    @Test func staleUploadIsRefreshed() async {
+        let clock = TestClock(start: Date(timeIntervalSince1970: 1_000))
+        let uploader = RecordingUploader()
+        let store = NotificationRegistrationStore(
+            storage: InMemoryNotifierSessionStore(),
+            uploader: uploader,
+            reuploadInterval: 100,
+            now: { clock.now }
+        )
+        await store.didReceiveFCMToken("fcm-1", session: session)
+        clock.advance(by: 50)
+        await store.uploadIfNeeded(for: session)
+        #expect(await uploader.count == 1)
+
+        clock.advance(by: 60)
+        await store.uploadIfNeeded(for: session)
+        #expect(await uploader.count == 2)
     }
 
     @Test func uploadFailureIsReported() async {
@@ -137,13 +202,45 @@ struct NotificationRegistrationStoreTests {
         await uploader.setShouldFail(true)
         let store = NotificationRegistrationStore(storage: InMemoryNotifierSessionStore(), uploader: uploader)
 
-        await store.didRegisterForRemoteNotifications(deviceToken: token, session: session)
+        await store.didReceiveFCMToken("fcm-1", session: session)
 
-        guard case .failed = store.status else {
-            Issue.record("Expected failed, got \(store.status)")
-            return
-        }
+        #expect(store.status == .failed(PingerAPIError.transport("offline").errorDescription!))
         #expect(store.registration?.uploadedAt == nil)
+    }
+
+    @Test func unregisterDeletesTokenAndMarksForUpload() async {
+        let uploader = RecordingUploader()
+        let store = NotificationRegistrationStore(storage: InMemoryNotifierSessionStore(), uploader: uploader)
+        await store.didReceiveFCMToken("fcm-1", session: session)
+
+        await store.unregister(for: session)
+
+        #expect(await uploader.deletes.map(\.token) == ["fcm-1"])
+        #expect(store.status == .registered)
+        #expect(store.registration?.uploadedAt == nil)
+        #expect(store.registration?.uploadedUID == nil)
+        #expect(store.registration?.fcmToken == "fcm-1")
+    }
+
+    @Test func unregisterIgnoresDeleteFailure() async {
+        let uploader = RecordingUploader()
+        let store = NotificationRegistrationStore(storage: InMemoryNotifierSessionStore(), uploader: uploader)
+        await store.didReceiveFCMToken("fcm-1", session: session)
+        await uploader.setShouldFail(true)
+
+        await store.unregister(for: session)
+
+        #expect(await uploader.deletes.count == 1)
+        #expect(store.status == .registered)
+    }
+
+    @Test func decodesRegistrationSavedBeforeFCM() throws {
+        // Milestone 2 saved apnsToken/registeredAt/uploadedAt only.
+        let old = #"{"apnsToken":"aa","registeredAt":0}"#
+        let decoded = try JSONDecoder().decode(PushTokenRegistration.self, from: Data(old.utf8))
+        #expect(decoded.apnsToken == "aa")
+        #expect(decoded.fcmToken == nil)
+        #expect(decoded.uploadedUID == nil)
     }
 
     @Test func registrationFailureIsReported() {
@@ -154,7 +251,7 @@ struct NotificationRegistrationStoreTests {
 
     @Test func restoresSavedRegistration() {
         let storage = InMemoryNotifierSessionStore(
-            registration: PushTokenRegistration(apnsToken: "aa", registeredAt: Date(), uploadedAt: Date())
+            registration: PushTokenRegistration(apnsToken: "aa", fcmToken: "f", registeredAt: Date(), uploadedAt: Date())
         )
         #expect(NotificationRegistrationStore(storage: storage).status == .uploaded)
     }
@@ -177,4 +274,13 @@ struct NotificationRegistrationStoreTests {
         store.clearRecentNotifications()
         #expect(store.recentNotifications.isEmpty)
     }
+}
+
+/// A settable clock for tests.
+final class TestClock: @unchecked Sendable {
+    private let lock = NSLock()
+    private var current: Date
+    init(start: Date) { current = start }
+    var now: Date { lock.withLock { current } }
+    func advance(by seconds: TimeInterval) { lock.withLock { current += seconds } }
 }

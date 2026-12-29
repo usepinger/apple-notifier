@@ -101,6 +101,11 @@ struct UsePingeriOSTests {
         #expect(AppCopy.Status.website == "Open usepinger.com")
     }
 
+    @Test func pushTokenLabelNamesTheModel() {
+        #expect(NotifierLabel.label(model: "iPhone") == "Use Pinger (iPhone)")
+        #expect(NotifierLabel.label(model: "iPad") == "Use Pinger (iPad)")
+    }
+
     private func containsWord(_ word: String, in text: String) -> Bool {
         text.split(whereSeparator: { !$0.isLetter }).contains { $0 == Substring(word) }
     }

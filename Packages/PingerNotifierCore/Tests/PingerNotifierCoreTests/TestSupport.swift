@@ -130,17 +130,95 @@ struct FailingAuthExchanger: AuthTokenExchanging {
 }
 
 actor RecordingUploader: PushTokenUploading {
-    private(set) var uploads: [(PushTokenRegistration, NotifierSession)] = []
+    private(set) var uploads: [(token: String, session: NotifierSession)] = []
+    private(set) var deletes: [(token: String, session: NotifierSession)] = []
     var shouldFail = false
 
     func setShouldFail(_ value: Bool) { shouldFail = value }
 
-    func upload(_ registration: PushTokenRegistration, for session: NotifierSession) async throws {
+    func upload(token: String, for session: NotifierSession) async throws {
         if shouldFail { throw PingerAPIError.transport("offline") }
-        uploads.append((registration, session))
+        uploads.append((token, session))
+    }
+
+    func delete(token: String, for session: NotifierSession) async throws {
+        deletes.append((token, session))
+        if shouldFail { throw PingerAPIError.transport("offline") }
     }
 
     var count: Int { uploads.count }
+}
+
+/// An exchanger that persists its sign-in like Firebase Auth, for restore tests.
+@MainActor
+final class PersistingAuthExchanger: AuthTokenExchanging, @unchecked Sendable {
+    var uid: String?
+    private(set) var signOutCount = 0
+    var events: [String] = []
+
+    init(uid: String? = nil) { self.uid = uid }
+
+    nonisolated var persistsSignIn: Bool { true }
+    func currentUserID() -> String? { uid }
+
+    nonisolated func signIn(withCustomToken customToken: String, uid: String) async throws -> String {
+        await MainActor.run {
+            self.uid = uid
+            self.events.append("signIn")
+        }
+        return uid
+    }
+
+    nonisolated func signOut() async throws {
+        await MainActor.run {
+            self.uid = nil
+            self.signOutCount += 1
+            self.events.append("signOut")
+        }
+    }
+}
+
+/// Builds a push token uploader whose requests go to `handler`.
+func makeMockUploader(
+    idTokens: StubIDTokenProvider = StubIDTokenProvider(),
+    platform: PushTokenPlatform = .ios,
+    appVersion: String? = "0.1.0 (1)",
+    label: String? = "Use Pinger (iPhone)",
+    handler: @escaping MockURLProtocol.Handler
+) -> URLSessionPushTokenUploader {
+    let id = MockURLProtocol.register(handler)
+    let configuration = URLSessionConfiguration.ephemeral
+    configuration.protocolClasses = [MockURLProtocol.self]
+    configuration.httpAdditionalHeaders = [MockURLProtocol.idHeader: id]
+    return URLSessionPushTokenUploader(
+        idTokenProvider: idTokens,
+        platform: platform,
+        appVersion: appVersion,
+        label: label,
+        session: URLSession(configuration: configuration)
+    )
+}
+
+/// Returns `id-token-1`, then `id-token-2` after a forced refresh. Can be set to fail.
+final class StubIDTokenProvider: IDTokenProviding, @unchecked Sendable {
+    struct NoUser: Error {}
+    private let lock = NSLock()
+    private var refreshes = 0
+    private var requests: [Bool] = []
+    let fails: Bool
+
+    init(fails: Bool = false) { self.fails = fails }
+
+    func idToken(forceRefresh: Bool) async throws -> String {
+        try lock.withLock {
+            requests.append(forceRefresh)
+            if fails { throw NoUser() }
+            if forceRefresh { refreshes += 1 }
+            return "id-token-\(refreshes + 1)"
+        }
+    }
+
+    var forceRefreshFlags: [Bool] { lock.withLock { requests } }
 }
 
 func makeLoginCode(

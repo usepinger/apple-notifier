@@ -245,9 +245,10 @@ struct ActivationViewModelTests {
 
     @Test func signOutClearsSessionAndMarksTokenForUpload() async {
         let saved = NotifierSession(uid: "u1", platform: .ios, signedInAt: Date())
-        let registration = PushTokenRegistration(apnsToken: "abcd", registeredAt: Date(), uploadedAt: Date())
+        let registration = PushTokenRegistration(apnsToken: "abcd", fcmToken: "fcm-1", registeredAt: Date(), uploadedAt: Date(), uploadedUID: "u1")
         let store = InMemoryNotifierSessionStore(session: saved, registration: registration)
-        let registrationStore = NotificationRegistrationStore(storage: store)
+        let uploader = RecordingUploader()
+        let registrationStore = NotificationRegistrationStore(storage: store, uploader: uploader)
         let viewModel = makeViewModel(
             api: ScriptedAPIClient(mint: [.success(makeLoginCode())]),
             store: store,
@@ -256,6 +257,8 @@ struct ActivationViewModelTests {
 
         await viewModel.signOut()
 
+        #expect(await uploader.deletes.map(\.token) == ["fcm-1"])
+        #expect(await uploader.deletes.first?.session.uid == "u1")
         #expect(viewModel.session == nil)
         #expect(store.loadSession() == nil)
         #expect(viewModel.state == .idle)
@@ -263,9 +266,52 @@ struct ActivationViewModelTests {
         #expect(store.loadPushTokenRegistration()?.uploadedAt == nil)
     }
 
+    @Test func signOutDeletesTokenBeforeAuthSignOut() async {
+        let auth = PersistingAuthExchanger(uid: "u1")
+        let store = InMemoryNotifierSessionStore(
+            session: NotifierSession(uid: "u1", platform: .ios, signedInAt: Date()),
+            registration: PushTokenRegistration(fcmToken: "fcm-1", registeredAt: Date())
+        )
+        let uploader = OrderRecordingUploader(auth: auth)
+        let registrationStore = NotificationRegistrationStore(storage: store, uploader: uploader)
+        let viewModel = makeViewModel(
+            api: ScriptedAPIClient(mint: [.success(makeLoginCode())]),
+            store: store,
+            authExchanger: auth,
+            registrationStore: registrationStore
+        )
+
+        await viewModel.signOut()
+
+        #expect(auth.events == ["delete(signedIn)", "signOut"])
+        #expect(auth.uid == nil)
+        #expect(!viewModel.isSignedIn)
+    }
+
+    @Test func signOutStillSignsOutWhenDeleteFails() async {
+        let auth = PersistingAuthExchanger(uid: "u1")
+        let store = InMemoryNotifierSessionStore(
+            session: NotifierSession(uid: "u1", platform: .ios, signedInAt: Date()),
+            registration: PushTokenRegistration(fcmToken: "fcm-1", registeredAt: Date())
+        )
+        let uploader = RecordingUploader()
+        await uploader.setShouldFail(true)
+        let viewModel = makeViewModel(
+            api: ScriptedAPIClient(mint: [.success(makeLoginCode())]),
+            store: store,
+            authExchanger: auth,
+            registrationStore: NotificationRegistrationStore(storage: store, uploader: uploader)
+        )
+
+        await viewModel.signOut()
+
+        #expect(auth.signOutCount == 1)
+        #expect(!viewModel.isSignedIn)
+    }
+
     @Test func approvalUploadsPendingPushToken() async {
         let store = InMemoryNotifierSessionStore(
-            registration: PushTokenRegistration(apnsToken: "beef", registeredAt: Date())
+            registration: PushTokenRegistration(apnsToken: "beef", fcmToken: "fcm-9", registeredAt: Date())
         )
         let uploader = RecordingUploader()
         let registrationStore = NotificationRegistrationStore(storage: store, uploader: uploader)
@@ -278,8 +324,128 @@ struct ActivationViewModelTests {
         #expect(await waitUntil { registrationStore.status == .uploaded })
         let uploads = await uploader.uploads
         #expect(uploads.count == 1)
-        #expect(uploads.first?.0.apnsToken == "beef")
-        #expect(uploads.first?.1.uid == "user-7")
+        #expect(uploads.first?.token == "fcm-9")
+        #expect(uploads.first?.session.uid == "user-7")
+    }
+
+    // MARK: Restoring from a persisted sign-in (Firebase Auth)
+
+    @Test func placeholderExchangerKeepsSavedSession() {
+        let saved = NotifierSession(uid: "u1", platform: .ios, signedInAt: Date(timeIntervalSince1970: 0))
+        let viewModel = makeViewModel(
+            api: ScriptedAPIClient(mint: [.success(makeLoginCode())]),
+            store: InMemoryNotifierSessionStore(session: saved),
+            authExchanger: PlaceholderAuthTokenExchanger()
+        )
+        #expect(!PlaceholderAuthTokenExchanger().persistsSignIn)
+        #expect(viewModel.session == saved)
+    }
+
+    @Test func persistedSignInMatchingSavedSessionIsKept() {
+        let saved = NotifierSession(uid: "u1", platform: .ios, signedInAt: Date(timeIntervalSince1970: 0))
+        let viewModel = makeViewModel(
+            api: ScriptedAPIClient(mint: [.success(makeLoginCode())]),
+            store: InMemoryNotifierSessionStore(session: saved),
+            authExchanger: PersistingAuthExchanger(uid: "u1")
+        )
+        #expect(viewModel.session == saved)
+    }
+
+    @Test func persistedSignInWithoutSavedSessionIsRestored() {
+        let store = InMemoryNotifierSessionStore()
+        let now = Date(timeIntervalSince1970: 500)
+        let viewModel = makeViewModel(
+            api: ScriptedAPIClient(mint: [.success(makeLoginCode())]),
+            store: store,
+            authExchanger: PersistingAuthExchanger(uid: "firebase-user"),
+            now: { now }
+        )
+        let expected = NotifierSession(uid: "firebase-user", platform: .ios, signedInAt: now)
+        #expect(viewModel.session == expected)
+        #expect(store.loadSession() == expected)
+    }
+
+    @Test func persistedSignInForOtherUserReplacesSavedSession() {
+        let store = InMemoryNotifierSessionStore(
+            session: NotifierSession(uid: "old", platform: .ios, signedInAt: Date(timeIntervalSince1970: 0))
+        )
+        let viewModel = makeViewModel(
+            api: ScriptedAPIClient(mint: [.success(makeLoginCode())]),
+            store: store,
+            authExchanger: PersistingAuthExchanger(uid: "new")
+        )
+        #expect(viewModel.session?.uid == "new")
+        #expect(store.loadSession()?.uid == "new")
+    }
+
+    @Test func noPersistedSignInClearsSavedSession() {
+        let store = InMemoryNotifierSessionStore(
+            session: NotifierSession(uid: "u1", platform: .ios, signedInAt: Date(timeIntervalSince1970: 0))
+        )
+        let viewModel = makeViewModel(
+            api: ScriptedAPIClient(mint: [.success(makeLoginCode())]),
+            store: store,
+            authExchanger: PersistingAuthExchanger(uid: nil)
+        )
+        #expect(viewModel.session == nil)
+        #expect(store.loadSession() == nil)
+    }
+
+    @Test func authProviderSignOutClearsSession() {
+        let store = InMemoryNotifierSessionStore(
+            session: NotifierSession(uid: "u1", platform: .ios, signedInAt: Date())
+        )
+        let viewModel = makeViewModel(
+            api: ScriptedAPIClient(mint: [.success(makeLoginCode())]),
+            store: store,
+            authExchanger: PersistingAuthExchanger(uid: "u1")
+        )
+
+        viewModel.authUserDidChange(uid: "u1")
+        #expect(viewModel.isSignedIn)
+
+        viewModel.authUserDidChange(uid: nil)
+        #expect(!viewModel.isSignedIn)
+        #expect(store.loadSession() == nil)
+    }
+
+    @Test func authChangesAreIgnoredWithPlaceholder() {
+        let viewModel = makeViewModel(
+            api: ScriptedAPIClient(mint: [.success(makeLoginCode())]),
+            store: InMemoryNotifierSessionStore(session: NotifierSession(uid: "u1", platform: .ios, signedInAt: Date()))
+        )
+        viewModel.authUserDidChange(uid: nil)
+        #expect(viewModel.isSignedIn)
+    }
+
+    @Test func approvalSignsInWithCustomToken() async {
+        let auth = PersistingAuthExchanger(uid: nil)
+        let store = InMemoryNotifierSessionStore()
+        let login = ApprovedLogin(customToken: "custom", uid: "user-3")
+        let api = ScriptedAPIClient(mint: [.success(makeLoginCode())], statuses: [.status(.approved(login))])
+        let viewModel = makeViewModel(api: api, store: store, authExchanger: auth)
+
+        viewModel.startLogin()
+
+        #expect(await waitUntil { viewModel.isSignedIn })
+        #expect(auth.events == ["signIn"])
+        #expect(auth.uid == "user-3")
+        #expect(store.loadSession()?.uid == "user-3")
+    }
+}
+
+/// Records whether the auth exchanger was still signed in when the token was deleted.
+actor OrderRecordingUploader: PushTokenUploading {
+    let auth: PersistingAuthExchanger
+    init(auth: PersistingAuthExchanger) { self.auth = auth }
+
+    func upload(token: String, for session: NotifierSession) async throws {}
+
+    func delete(token: String, for session: NotifierSession) async throws {
+        let auth = self.auth
+        await MainActor.run {
+            auth.events.append(auth.uid == nil ? "delete(signedOut)" : "delete(signedIn)")
+        }
     }
 }
 
