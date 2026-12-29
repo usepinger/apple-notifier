@@ -2,11 +2,11 @@
 
 The Apple notifier app for [Pinger](https://usepinger.com). When one of your Pinger clients
 (the devices that send pings on a timer) misses a ping window, Pinger sends a notification,
-and this app receives it and shows it on your iPhone. The app is a notifier only: it doesn't
+and this app receives it and shows it on your iPhone, iPad, or Mac. The app is a notifier only: it doesn't
 send pings and is never a Pinger client. Ping intervals and devices are managed on
 [usepinger.com/dashboard](https://usepinger.com/dashboard).
 
-iOS ships first. watchOS, tvOS, and macOS share the same package (models and SwiftUI views)
+iOS and macOS are built. watchOS and tvOS share the same package (models and SwiftUI views)
 and add without moving anything.
 
 ## Layout
@@ -32,6 +32,11 @@ Targets/iOS/
   Sources/                       App, AppDelegate, permission manager, LoginView, NotificationStatusView
   Resources/                     Assets.xcassets, UsePingeriOS.entitlements
   Tests/                         Hosted unit tests for the iOS target
+Targets/macOS/                   Native SwiftUI macOS app (not Mac Catalyst)
+  Sources/                       App + menus, AppDelegate (NSApplicationDelegateAdaptor),
+                                 permission manager, LoginView, NotificationStatusView
+  Resources/                     Assets.xcassets, UsePingerMacOS.entitlements
+  Tests/                         Hosted unit tests for the macOS target
 scripts/build-and-test.sh        Builds and tests every target
 ```
 
@@ -50,7 +55,7 @@ stays in `Targets/<platform>/Sources`.
 - Ping intervals and device management live on usepinger.com. Link to
   https://usepinger.com/dashboard instead of duplicating them.
 
-`AppCopyTests` and the iOS `copyUsesProductTerms` test fail if copy uses a banned term.
+`AppCopyTests` and the iOS and macOS `copyUsesProductTerms` tests fail if copy uses a banned term.
 
 ## How Log In works
 
@@ -79,7 +84,7 @@ IOS_SIMULATOR="iPhone 17 Pro" scripts/build-and-test.sh
 
 It runs `xcodegen generate`, `swift test` for the package, builds the package for iOS,
 watchOS, tvOS, and macOS, then builds and tests each app target enabled in `project.yml`
-(watchOS, tvOS, and macOS app targets are skipped until they're uncommented).
+(the watchOS and tvOS app targets are skipped until they're uncommented).
 
 The individual commands:
 
@@ -98,26 +103,59 @@ xcodebuild -project UsePinger.xcodeproj -scheme UsePingeriOS \
 xcodebuild -project UsePinger.xcodeproj -scheme UsePingeriOS \
   -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO test
 
+# Build the macOS app
+xcodebuild -project UsePinger.xcodeproj -scheme UsePingerMacOS \
+  -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO build
+
+# macOS tests (hosted in the app, run on this Mac)
+xcodebuild -project UsePinger.xcodeproj -scheme UsePingerMacOS \
+  -destination 'platform=macOS,arch=arm64' CODE_SIGNING_ALLOWED=NO test
+
 # Shared package on another platform (watchOS Simulator, tvOS Simulator, macOS)
 (cd Packages/PingerNotifierCore && xcodebuild -scheme PingerNotifierCore-Package \
   -destination 'generic/platform=watchOS Simulator' CODE_SIGNING_ALLOWED=NO build)
 ```
 
-## Adding watchOS, tvOS, or macOS
+## macOS
 
-`project.yml` has commented templates for `UsePingerWatchOS`, `UsePingerTVOS`, and
-`UsePingerMacOS`. Each one links both products of the `PingerNotifierCore` package.
+`UsePingerMacOS` is a native SwiftUI app for macOS 14 and later (bundle ID
+`com.usepinger.notifier.macos`). It's a notifier like the iOS app, never a Pinger client, and
+it reuses `PingerNotifierCore` and `PingerNotifierUI`, so Log In, copy, and the notification
+list behave the same. Only the AppKit pieces live in `Targets/macOS/Sources`:
+
+- `AppDelegate` is attached with `@NSApplicationDelegateAdaptor`. It receives the APNs token in
+  `application(_:didRegisterForRemoteNotificationsWithDeviceToken:)` and is the
+  `UNUserNotificationCenterDelegate` for incoming notifications.
+- `NotificationPermissionManager` registers with `NSApplication` and opens
+  System Settings > Notifications when notifications are off.
+- Log In mints with `platform: "macos"`. The Copy button uses `NSPasteboard`.
+- One window (default 520×680, minimum 440×520). Closing it keeps the app running; the Dock
+  icon or Window > Use Pinger reopens it. File > New Window is removed, Sign Out is in the
+  app menu, and Help > Open usepinger.com opens the dashboard in the default browser.
+- `UsePingerMacOS.entitlements` has `com.apple.developer.aps-environment` (macOS uses this key,
+  not `aps-environment`), `com.apple.security.app-sandbox`, and
+  `com.apple.security.network.client`. Hardened Runtime is on. Signing is Automatic with an
+  empty `DEVELOPMENT_TEAM`; with `CODE_SIGNING_ALLOWED=NO` the entitlements are ignored, so
+  push registration only works in a signed build.
+
+Devices are added and managed on usepinger.com, not in the app.
+
+## Adding watchOS or tvOS
+
+`project.yml` has commented templates for `UsePingerWatchOS` and `UsePingerTVOS`. Each one
+links both products of the `PingerNotifierCore` package.
 
 1. Create `Targets/<platform>/Sources`, `Resources`, and `Tests`.
 2. Add a SwiftUI `@main` app that builds an `ActivationViewModel` and a
-   `NotificationRegistrationStore`, the same way `Targets/iOS/Sources/AppEnvironment.swift` does.
-   Reuse `LoginCodeCard`, `RecentNotificationsSection`, `AboutSection`, and `AppCopy` from
-   `PingerNotifierUI`; write only the platform's permission manager and app delegate.
+   `NotificationRegistrationStore`, the same way `Targets/iOS/Sources/AppEnvironment.swift` and
+   `Targets/macOS/Sources/AppEnvironment.swift` do. Reuse `LoginCodeCard`,
+   `RecentNotificationsSection`, `AboutSection`, and `AppCopy` from `PingerNotifierUI`; write
+   only the platform's permission manager and app delegate.
 3. Uncomment the template in `project.yml`, run `xcodegen generate`, then
    `scripts/build-and-test.sh` (it picks the new target up automatically).
 
 `NotifierPlatform.current` sends `ios`, `macos`, or `other` (watchOS, tvOS) to the mint
-endpoint. No changes to the package or the iOS target are needed.
+endpoint. No changes to the package or the existing targets are needed.
 
 ## Next steps: Firebase and APNs
 
@@ -129,18 +167,20 @@ The app builds and runs without Firebase. Until it's added, Log In completes usi
 2. **APNs key.** In the Apple Developer portal, create an APNs auth key (`.p8`). Upload it in
    the Firebase console under Project Settings > Cloud Messaging with its Key ID and your
    Team ID. Never commit the `.p8` file (it's in `.gitignore`).
-3. **GoogleService-Info.plist.** Register the iOS app `com.usepinger.notifier` in Firebase,
-   download `GoogleService-Info.plist`, and put it in `Targets/iOS/Resources/`. It's
+3. **GoogleService-Info.plist.** Register the iOS app `com.usepinger.notifier` and the macOS
+   app `com.usepinger.notifier.macos` in Firebase, download each `GoogleService-Info.plist`,
+   and put them in `Targets/iOS/Resources/` and `Targets/macOS/Resources/`. They're
    gitignored, so each developer adds their own copy.
 4. **Firebase SDK.** Add `firebase-ios-sdk` (FirebaseAuth, FirebaseMessaging) under
-   `packages:` in `project.yml` and to the `UsePingeriOS` dependencies.
+   `packages:` in `project.yml` and to the `UsePingeriOS` and `UsePingerMacOS` dependencies.
 5. **Wire it up.**
    - Implement `AuthTokenExchanging` with `Auth.auth().signIn(withCustomToken:)`
      (example in `NotificationRegistrationStore.swift`).
    - Implement `PushTokenUploading` to save the APNs/FCM token for the signed-in user.
-   - Pass both to `AppEnvironment` and call `FirebaseApp.configure()` in `AppDelegate`.
-6. **Release builds.** Change `aps-environment` in `UsePingeriOS.entitlements` from
-   `development` to `production` for TestFlight and App Store builds.
+   - Pass both to `AppEnvironment` and call `FirebaseApp.configure()` in each `AppDelegate`.
+6. **Release builds.** Change `aps-environment` in `UsePingeriOS.entitlements` and
+   `com.apple.developer.aps-environment` in `UsePingerMacOS.entitlements` from `development`
+   to `production` for TestFlight, App Store, and notarized builds.
 
 ## Push payload
 
