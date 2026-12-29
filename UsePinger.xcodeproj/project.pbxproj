@@ -8,15 +8,25 @@
 
 /* Begin PBXBuildFile section */
 		08955E438AF03FDDD7BA00CF /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 543FEE091F6A0269A38A30CC /* LoginView.swift */; };
+		0B06AAFC99B9A3ED187C013B /* UsePingerMacOSTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93B20B02405CE9F5553697F9 /* UsePingerMacOSTests.swift */; };
+		0ED67D9BF45374C02183FFE9 /* PingerNotifierUI in Frameworks */ = {isa = PBXBuildFile; productRef = 70A3C35AE8B5F85B461AA997 /* PingerNotifierUI */; };
+		3CAD99D69C0D8F0BF7CE8A35 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC4DC1BD2F06F28A517580A7 /* AppDelegate.swift */; };
 		3F2D42CF08DB306C344BF57B /* PingerNotifierUI in Frameworks */ = {isa = PBXBuildFile; productRef = 2BE3759F8C80F119019E6F6A /* PingerNotifierUI */; };
 		53E3ED966A52F24AC0AABD2E /* UsePingeriOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E925EE8B7336D364BF0DF37 /* UsePingeriOSApp.swift */; };
+		62A36663A7A39AAF0BE8AD77 /* NotificationStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF2ED8C0D283F05D043BF585 /* NotificationStatusView.swift */; };
+		744CC876A50665FD75780F79 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CC34259E8CCC8E2A4ACDB100 /* Assets.xcassets */; };
+		7939A82D2A2669BCBE8CA688 /* UsePingerMacOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F380CB522B881DE65E6416B3 /* UsePingerMacOSApp.swift */; };
 		85AEEC6498FFB033CD5B517C /* NotificationStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAA535D496C74CC00A67CB69 /* NotificationStatusView.swift */; };
 		9A7588B997BE49C17E95449D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3968E9B8676CEBDEC2B30388 /* Assets.xcassets */; };
 		B25BB49403CD22BE558FDFD6 /* UsePingeriOSTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF813EFE18A1F2A0A62EB74F /* UsePingeriOSTests.swift */; };
 		BAF8DF0893CDEA94C366FBBB /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4766F394E6E2607B5FCF0E0E /* AppEnvironment.swift */; };
+		C9C4C4F69541F0F482B0E3D7 /* NotificationPermissionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92E60C9C97607FC4ADC90463 /* NotificationPermissionManager.swift */; };
+		D46073AA802CD528FE94E5D5 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = D31DAEC6EE1805EA3939893A /* AppEnvironment.swift */; };
 		DDA98B68E0CAF77D6B34A22A /* PingerNotifierCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8E309E326B1176101BBE90CF /* PingerNotifierCore */; };
 		E0B5C08B9731DCC50FA3087A /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2C8F48286393867FD3BE886 /* AppDelegate.swift */; };
+		EC0A6049B6A4A7E9CBBC8B51 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82AA732C15A8440FF96135F9 /* LoginView.swift */; };
 		F6725DAF9A135E6343675A3A /* NotificationPermissionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9986AB0B8CF2F10B637D624B /* NotificationPermissionManager.swift */; };
+		FEF40E6F895C4419E1A8CE69 /* PingerNotifierCore in Frameworks */ = {isa = PBXBuildFile; productRef = 142F26FFBDC39645549B4A53 /* PingerNotifierCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -27,21 +37,39 @@
 			remoteGlobalIDString = C4AA792F3DA0223E9957EE85;
 			remoteInfo = UsePingeriOS;
 		};
+		D1D3C5E2066C8B74363D8411 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A2BAE187704CA660AA621387 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DF7D35CDFC861F08CBD14FCD;
+			remoteInfo = UsePingerMacOS;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		2097CC1D838F6BE0D2C61C61 /* PingerNotifierCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PingerNotifierCore; path = Packages/PingerNotifierCore; sourceTree = SOURCE_ROOT; };
 		2943BB274FEDE4B9BC97EA44 /* UsePingeriOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = UsePingeriOS.entitlements; sourceTree = "<group>"; };
+		35B5C8CB6D9325CBC5FE031E /* UsePingerMacOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = UsePingerMacOS.entitlements; sourceTree = "<group>"; };
 		3968E9B8676CEBDEC2B30388 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		4766F394E6E2607B5FCF0E0E /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
 		543FEE091F6A0269A38A30CC /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		82AA732C15A8440FF96135F9 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		8E11F9B81D33AB3BB2766A99 /* UsePingerMacOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = UsePingerMacOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8E925EE8B7336D364BF0DF37 /* UsePingeriOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsePingeriOSApp.swift; sourceTree = "<group>"; };
+		92E60C9C97607FC4ADC90463 /* NotificationPermissionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationPermissionManager.swift; sourceTree = "<group>"; };
+		93B20B02405CE9F5553697F9 /* UsePingerMacOSTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsePingerMacOSTests.swift; sourceTree = "<group>"; };
 		9986AB0B8CF2F10B637D624B /* NotificationPermissionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationPermissionManager.swift; sourceTree = "<group>"; };
 		BF813EFE18A1F2A0A62EB74F /* UsePingeriOSTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsePingeriOSTests.swift; sourceTree = "<group>"; };
 		C75A1D8B54428E21AFB4647C /* UsePingeriOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = UsePingeriOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CAA535D496C74CC00A67CB69 /* NotificationStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationStatusView.swift; sourceTree = "<group>"; };
+		CC34259E8CCC8E2A4ACDB100 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		CF2ED8C0D283F05D043BF585 /* NotificationStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationStatusView.swift; sourceTree = "<group>"; };
 		D2C8F48286393867FD3BE886 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		D31DAEC6EE1805EA3939893A /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
+		D9F758ECABA3DD067823A03F /* UsePingerMacOSTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = UsePingerMacOSTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DAF264DD6FB55B7444A98DBC /* UsePingeriOSTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = UsePingeriOSTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		EC4DC1BD2F06F28A517580A7 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		F380CB522B881DE65E6416B3 /* UsePingerMacOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsePingerMacOSApp.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -54,6 +82,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E26AFE26D2645957FEEB44FC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FEF40E6F895C4419E1A8CE69 /* PingerNotifierCore in Frameworks */,
+				0ED67D9BF45374C02183FFE9 /* PingerNotifierUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -62,6 +99,8 @@
 			children = (
 				C75A1D8B54428E21AFB4647C /* UsePingeriOS.app */,
 				DAF264DD6FB55B7444A98DBC /* UsePingeriOSTests.xctest */,
+				8E11F9B81D33AB3BB2766A99 /* UsePingerMacOS.app */,
+				D9F758ECABA3DD067823A03F /* UsePingerMacOSTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -87,6 +126,25 @@
 			children = (
 				543FEE091F6A0269A38A30CC /* LoginView.swift */,
 				CAA535D496C74CC00A67CB69 /* NotificationStatusView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		80B19CF1B4BDEFE14D33EEC2 /* macOS */ = {
+			isa = PBXGroup;
+			children = (
+				C5AB27C95882938680E8D2CE /* Resources */,
+				D151760D9DB3A0B7E31CC4B7 /* Sources */,
+				C1A139ECAE6EA155DC3E29BD /* Tests */,
+			);
+			path = macOS;
+			sourceTree = "<group>";
+		};
+		896E3D5364586A6B48109F17 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				82AA732C15A8440FF96135F9 /* LoginView.swift */,
+				CF2ED8C0D283F05D043BF585 /* NotificationStatusView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -119,10 +177,40 @@
 			path = iOS;
 			sourceTree = "<group>";
 		};
+		C1A139ECAE6EA155DC3E29BD /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				93B20B02405CE9F5553697F9 /* UsePingerMacOSTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		C5AB27C95882938680E8D2CE /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				CC34259E8CCC8E2A4ACDB100 /* Assets.xcassets */,
+				35B5C8CB6D9325CBC5FE031E /* UsePingerMacOS.entitlements */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		D151760D9DB3A0B7E31CC4B7 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				EC4DC1BD2F06F28A517580A7 /* AppDelegate.swift */,
+				D31DAEC6EE1805EA3939893A /* AppEnvironment.swift */,
+				92E60C9C97607FC4ADC90463 /* NotificationPermissionManager.swift */,
+				F380CB522B881DE65E6416B3 /* UsePingerMacOSApp.swift */,
+				896E3D5364586A6B48109F17 /* Views */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
 		F25C239A909B98276FB4FE3C /* Targets */ = {
 			isa = PBXGroup;
 			children = (
 				B432C1530D6119F42C8775FA /* iOS */,
+				80B19CF1B4BDEFE14D33EEC2 /* macOS */,
 			);
 			path = Targets;
 			sourceTree = "<group>";
@@ -181,6 +269,45 @@
 			productReference = C75A1D8B54428E21AFB4647C /* UsePingeriOS.app */;
 			productType = "com.apple.product-type.application";
 		};
+		D8F468F4DCB082A343F26C34 /* UsePingerMacOSTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BEDCF3601E6FBC3ABF619F97 /* Build configuration list for PBXNativeTarget "UsePingerMacOSTests" */;
+			buildPhases = (
+				F75BB91837A2C066C0581D91 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A97CC0F4F366EECEF4E734BD /* PBXTargetDependency */,
+			);
+			name = UsePingerMacOSTests;
+			packageProductDependencies = (
+			);
+			productName = UsePingerMacOSTests;
+			productReference = D9F758ECABA3DD067823A03F /* UsePingerMacOSTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		DF7D35CDFC861F08CBD14FCD /* UsePingerMacOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E2D4B415C617607FF75834AA /* Build configuration list for PBXNativeTarget "UsePingerMacOS" */;
+			buildPhases = (
+				249F56BD9D4FF3690ADB7628 /* Sources */,
+				D859EC795D579B9E35C8DC2C /* Resources */,
+				E26AFE26D2645957FEEB44FC /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = UsePingerMacOS;
+			packageProductDependencies = (
+				142F26FFBDC39645549B4A53 /* PingerNotifierCore */,
+				70A3C35AE8B5F85B461AA997 /* PingerNotifierUI */,
+			);
+			productName = UsePingerMacOS;
+			productReference = 8E11F9B81D33AB3BB2766A99 /* UsePingerMacOS.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -195,6 +322,14 @@
 						ProvisioningStyle = Automatic;
 					};
 					C4AA792F3DA0223E9957EE85 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					D8F468F4DCB082A343F26C34 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					DF7D35CDFC861F08CBD14FCD = {
 						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
@@ -219,6 +354,8 @@
 			targets = (
 				C4AA792F3DA0223E9957EE85 /* UsePingeriOS */,
 				5FE0A22E5F84A0024DDBCFDF /* UsePingeriOSTests */,
+				DF7D35CDFC861F08CBD14FCD /* UsePingerMacOS */,
+				D8F468F4DCB082A343F26C34 /* UsePingerMacOSTests */,
 			);
 		};
 /* End PBXProject section */
@@ -232,9 +369,30 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D859EC795D579B9E35C8DC2C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				744CC876A50665FD75780F79 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		249F56BD9D4FF3690ADB7628 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3CAD99D69C0D8F0BF7CE8A35 /* AppDelegate.swift in Sources */,
+				D46073AA802CD528FE94E5D5 /* AppEnvironment.swift in Sources */,
+				EC0A6049B6A4A7E9CBBC8B51 /* LoginView.swift in Sources */,
+				C9C4C4F69541F0F482B0E3D7 /* NotificationPermissionManager.swift in Sources */,
+				62A36663A7A39AAF0BE8AD77 /* NotificationStatusView.swift in Sources */,
+				7939A82D2A2669BCBE8CA688 /* UsePingerMacOSApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		B3A73549DA4B95FC30D14307 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -256,6 +414,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F75BB91837A2C066C0581D91 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0B06AAFC99B9A3ED187C013B /* UsePingerMacOSTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -263,6 +429,11 @@
 			isa = PBXTargetDependency;
 			target = C4AA792F3DA0223E9957EE85 /* UsePingeriOS */;
 			targetProxy = 00EF592A3DF7E8FDC7FE8E25 /* PBXContainerItemProxy */;
+		};
+		A97CC0F4F366EECEF4E734BD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DF7D35CDFC861F08CBD14FCD /* UsePingerMacOS */;
+			targetProxy = D1D3C5E2066C8B74363D8411 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -295,6 +466,70 @@
 			};
 			name = Debug;
 		};
+		30AC5F76FECD7C139E17FD31 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Targets/macOS/Resources/UsePingerMacOS.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Use Pinger";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.usepinger.notifier.macos;
+				PRODUCT_NAME = UsePingerMacOS;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		3DDA802B2591BC92E9E2905F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Targets/macOS/Resources/UsePingerMacOS.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Use Pinger";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.usepinger.notifier.macos;
+				PRODUCT_NAME = UsePingerMacOS;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		729EA939BC9C6FF807E4B75B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.usepinger.notifier.macos.tests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/UsePingerMacOS.app/Contents/MacOS/UsePingerMacOS";
+			};
+			name = Release;
+		};
 		7570A50C3DEFE234890EE887 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -310,6 +545,24 @@
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/UsePingeriOS.app/UsePingeriOS";
+			};
+			name = Debug;
+		};
+		B35A795F72A8C95D669C5978 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.usepinger.notifier.macos.tests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/UsePingerMacOS.app/Contents/MacOS/UsePingerMacOS";
 			};
 			name = Debug;
 		};
@@ -369,7 +622,6 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_STRICT_CONCURRENCY = complete;
@@ -488,7 +740,6 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_STRICT_CONCURRENCY = complete;
@@ -519,6 +770,24 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		BEDCF3601E6FBC3ABF619F97 /* Build configuration list for PBXNativeTarget "UsePingerMacOSTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B35A795F72A8C95D669C5978 /* Debug */,
+				729EA939BC9C6FF807E4B75B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E2D4B415C617607FF75834AA /* Build configuration list for PBXNativeTarget "UsePingerMacOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3DDA802B2591BC92E9E2905F /* Debug */,
+				30AC5F76FECD7C139E17FD31 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		F0FB30168EB121F113C962AB /* Build configuration list for PBXNativeTarget "UsePingeriOS" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -538,7 +807,15 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		142F26FFBDC39645549B4A53 /* PingerNotifierCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PingerNotifierCore;
+		};
 		2BE3759F8C80F119019E6F6A /* PingerNotifierUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PingerNotifierUI;
+		};
+		70A3C35AE8B5F85B461AA997 /* PingerNotifierUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = PingerNotifierUI;
 		};

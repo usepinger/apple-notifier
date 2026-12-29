@@ -1,0 +1,82 @@
+import AppKit
+import PingerNotifierCore
+import PingerNotifierUI
+import SwiftUI
+
+@main
+struct UsePingerMacOSApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
+    var body: some Scene {
+        // A single window: the notifier has one screen at a time. Closing it keeps the app
+        // running; Window > Use Pinger or the Dock icon reopens it.
+        Window(AppCopy.Status.title, id: MainWindow.id) {
+            RootView(environment: appDelegate.environment)
+                .frame(
+                    minWidth: MainWindow.minSize.width, idealWidth: MainWindow.defaultSize.width,
+                    minHeight: MainWindow.minSize.height, idealHeight: MainWindow.defaultSize.height
+                )
+        }
+        .defaultSize(MainWindow.defaultSize)
+        .windowResizability(.contentMinSize)
+        .commands {
+            NotifierCommands(environment: appDelegate.environment)
+        }
+    }
+}
+
+/// Window sizing, kept in one place for tests.
+enum MainWindow {
+    static let id = "main"
+    static let minSize = CGSize(width: 440, height: 520)
+    static let defaultSize = CGSize(width: 520, height: 680)
+}
+
+/// Menu bar changes: no New Window, Sign Out in the app menu, and a Help menu that opens
+/// usepinger.com in the default browser.
+struct NotifierCommands: Commands {
+    let environment: AppEnvironment
+
+    var body: some Commands {
+        CommandGroup(replacing: .newItem) {}
+
+        CommandGroup(after: .appSettings) {
+            Button(AppCopy.Status.signOut) {
+                Task { await environment.activation.signOut() }
+            }
+            .disabled(!environment.activation.isSignedIn)
+        }
+
+        CommandGroup(replacing: .help) {
+            Button(AppCopy.Status.website) {
+                NSWorkspace.shared.open(AppCopy.websiteURL)
+            }
+        }
+    }
+}
+
+/// Shows Log In until there is a session, then the notification status screen.
+struct RootView: View {
+    let environment: AppEnvironment
+
+    var body: some View {
+        Group {
+            if environment.activation.isSignedIn {
+                NotificationStatusView(
+                    activation: environment.activation,
+                    permissions: environment.permissions,
+                    registration: environment.registrationStore
+                )
+            } else {
+                LoginView(viewModel: environment.activation)
+            }
+        }
+        .navigationTitle(environment.activation.isSignedIn ? AppCopy.Status.title : AppCopy.Login.title)
+        .animation(.default, value: environment.activation.isSignedIn)
+        .task { await environment.permissions.refresh() }
+        // The user may change notification settings in System Settings while the app is inactive.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            Task { await environment.permissions.refresh() }
+        }
+    }
+}

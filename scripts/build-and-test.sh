@@ -46,7 +46,7 @@ TARGETS=(
   "UsePingeriOS|generic/platform=iOS Simulator|platform=iOS Simulator,name=$IOS_SIMULATOR"
   "UsePingerWatchOS|generic/platform=watchOS Simulator|platform=watchOS Simulator,name=$WATCHOS_SIMULATOR"
   "UsePingerTVOS|generic/platform=tvOS Simulator|platform=tvOS Simulator,name=$TVOS_SIMULATOR"
-  "UsePingerMacOS|generic/platform=macOS|platform=macOS"
+  "UsePingerMacOS|generic/platform=macOS|platform=macOS,arch=$(uname -m)"
 )
 
 for entry in "${TARGETS[@]}"; do
