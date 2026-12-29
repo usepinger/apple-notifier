@@ -1,4 +1,5 @@
 import PingerNotifierCore
+import PingerNotifierUI
 import SwiftUI
 
 @main
@@ -20,11 +21,7 @@ struct RootView: View {
     var body: some View {
         Group {
             if environment.activation.isSignedIn {
-                NotificationStatusView(
-                    activation: environment.activation,
-                    permissions: environment.permissions,
-                    registration: environment.registrationStore
-                )
+                SignedInView(environment: environment)
             } else {
                 LoginView(viewModel: environment.activation)
             }
@@ -40,6 +37,33 @@ struct RootView: View {
                 await environment.permissions.refresh()
                 environment.registerForPushIfReady()
             }
+        }
+    }
+}
+
+/// The signed-in screen: the device list (opened when a notification is tapped) and the
+/// notification status screen.
+struct SignedInView: View {
+    let environment: AppEnvironment
+
+    var body: some View {
+        @Bindable var navigation = environment.navigation
+        TabView(selection: $navigation.selectedTab) {
+            DeviceListView(
+                deviceList: environment.deviceList,
+                navigation: environment.navigation,
+                activation: environment.activation
+            )
+            .tabItem { Label(AppCopy.Devices.tab, systemImage: "sensor") }
+            .tag(AppNavigation.Tab.devices)
+
+            NotificationStatusView(
+                activation: environment.activation,
+                permissions: environment.permissions,
+                registration: environment.registrationStore
+            )
+            .tabItem { Label(AppCopy.Devices.notificationsTab, systemImage: "bell") }
+            .tag(AppNavigation.Tab.notifications)
         }
     }
 }

@@ -64,6 +64,25 @@ struct AppCopyTests {
         #expect(LoginCodeCard.spokenLabel(for: "ABC234") == "Login Code A B C 2 3 4")
     }
 
+    @Test func deviceListCopy() {
+        #expect(AppCopy.Devices.deviceID == "Device ID")
+        #expect(AppCopy.Devices.notifications == "Notifications")
+        #expect(AppCopy.Devices.emptyTitle == "No devices yet")
+        #expect(AppCopy.Devices.sectionFooter.contains("Pinger clients"))
+        #expect(AppCopy.Devices.sectionFooter.contains("usepinger.com"))
+        #expect(AppCopy.Devices.addOnWebsite.contains("usepinger.com"))
+        #expect(AppCopy.Devices.manageOnWebsite.contains("usepinger.com"))
+        #expect(AppCopy.all.contains("Off"))
+        #expect(AppCopy.all.contains("Paused"))
+        #expect(AppCopy.all.contains("Pending"))
+        // No masking or ping interval controls in copy.
+        for text in AppCopy.all {
+            for phrase in ["reveal", "hide", "mask"] {
+                #expect(!text.lowercased().contains(phrase), "\"\(text)\" contains \"\(phrase)\"")
+            }
+        }
+    }
+
     private func containsWord(_ word: String, in text: String) -> Bool {
         text.split(whereSeparator: { !$0.isLetter }).contains { $0 == Substring(word) }
     }

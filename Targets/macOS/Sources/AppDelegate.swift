@@ -55,19 +55,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         return [.banner, .list, .sound]
     }
 
-    /// The user clicked a notification.
+    /// The user clicked a notification: record it and bring the app forward on the device list.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse
     ) async {
         let notification = response.notification
-        if let received = PingerNotification(userInfo: notification.request.content.userInfo, receivedAt: notification.date) {
-            await record(received)
-        }
-        await NSApplication.shared.activate()
+        let received = PingerNotification(userInfo: notification.request.content.userInfo, receivedAt: notification.date)
+        await open(received)
     }
 
     private func record(_ notification: PingerNotification) {
-        environment.registrationStore.record(notification)
+        environment.record(notification)
+    }
+
+    private func open(_ notification: PingerNotification?) {
+        environment.open(notification)
+        NSApplication.shared.activate()
+        environment.navigation.openMainWindow?()
     }
 }

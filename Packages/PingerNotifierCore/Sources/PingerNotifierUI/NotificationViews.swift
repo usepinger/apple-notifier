@@ -38,7 +38,7 @@ extension PingerNotificationStatus {
         switch self {
         case .down: return .red
         case .up: return .green
-        case .unknown: return .accentColor
+        case .test, .unknown: return .accentColor
         }
     }
 }
