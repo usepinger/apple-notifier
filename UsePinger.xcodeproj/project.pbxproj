@@ -7,16 +7,24 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		028168815A6026DB0920F8F3 /* FirestoreDeviceListProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31A4C06469C098FF81E65024 /* FirestoreDeviceListProvider.swift */; };
+		0490E192EFF5FE9C8D380AA8 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = EEE6584DEA29C87B08E16689 /* FirebaseFirestore */; };
 		0541ED23680C5AFC686C9BFF /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 95B2D3304993223A8F1C515B /* FirebaseMessaging */; };
 		08955E438AF03FDDD7BA00CF /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 543FEE091F6A0269A38A30CC /* LoginView.swift */; };
+		093418AFDB13C148EC2937CD /* DeviceListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7562E00907C8050EC674CEB1 /* DeviceListView.swift */; };
 		0B06AAFC99B9A3ED187C013B /* UsePingerMacOSTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93B20B02405CE9F5553697F9 /* UsePingerMacOSTests.swift */; };
 		0ED67D9BF45374C02183FFE9 /* PingerNotifierUI in Frameworks */ = {isa = PBXBuildFile; productRef = 70A3C35AE8B5F85B461AA997 /* PingerNotifierUI */; };
+		13B2357E909D361218607923 /* DeviceListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 692051B56840D029DD4DEB27 /* DeviceListView.swift */; };
 		145E829517E73D1D944EBF02 /* NotifierLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FC17B441809AFB8338FDD66 /* NotifierLabel.swift */; };
+		1ACFE78557432DDD2896028A /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 2462BADA71DA026CC786EB6F /* FirebaseFirestore */; };
+		21E9CE928DD3F273466ADA56 /* DeviceListWiringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 930290400B6843765B6EE3FF /* DeviceListWiringTests.swift */; };
 		2EEB5E251BE1B2993FCF9C25 /* FirebaseDeveloperNote.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EA320E1AAF0A295BF2C7B92 /* FirebaseDeveloperNote.swift */; };
 		2FFD28E81F7F2379BBFDB8EA /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82566C176E96120718B631B1 /* AppEnvironment.swift */; };
 		3CAD99D69C0D8F0BF7CE8A35 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC4DC1BD2F06F28A517580A7 /* AppDelegate.swift */; };
 		3F2D42CF08DB306C344BF57B /* PingerNotifierUI in Frameworks */ = {isa = PBXBuildFile; productRef = 2BE3759F8C80F119019E6F6A /* PingerNotifierUI */; };
+		42EF30A6D604180221153E38 /* FirestoreTimestampFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEB3E8FCAAF102E01DB7F705 /* FirestoreTimestampFixture.swift */; };
 		439BE7CC62621EE6A8376B15 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82566C176E96120718B631B1 /* AppEnvironment.swift */; };
+		4859E9BC44C122E8EFC39638 /* FirestoreDeviceListProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31A4C06469C098FF81E65024 /* FirestoreDeviceListProvider.swift */; };
 		4A32611BD57B6C39BCB44BBB /* NotifierLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90A2F165E51F5188D6A241B0 /* NotifierLabel.swift */; };
 		4F074AAA771D8B2079FEFB96 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = BDD24C0513A17C813647F2F7 /* FirebaseMessaging */; };
 		53E3ED966A52F24AC0AABD2E /* UsePingeriOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E925EE8B7336D364BF0DF37 /* UsePingeriOSApp.swift */; };
@@ -31,7 +39,9 @@
 		B54C0720F25A727120A88EF9 /* FirebaseWiringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16A15EF246EA70B3A3F4D963 /* FirebaseWiringTests.swift */; };
 		C26835B337E16165EDC4E917 /* FirebaseServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D8BDF59D32EA8E7D18D81DD /* FirebaseServices.swift */; };
 		C9C4C4F69541F0F482B0E3D7 /* NotificationPermissionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92E60C9C97607FC4ADC90463 /* NotificationPermissionManager.swift */; };
+		CF66E38382DB7655129DD822 /* FirestoreTimestampFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEB3E8FCAAF102E01DB7F705 /* FirestoreTimestampFixture.swift */; };
 		D04A5E60DEA6B20CC144101C /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 47925E3F8F1FFFD66D6A17FD /* FirebaseAuth */; };
+		D8424F2102B702AC827EDBB0 /* DeviceListWiringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 930290400B6843765B6EE3FF /* DeviceListWiringTests.swift */; };
 		DDA98B68E0CAF77D6B34A22A /* PingerNotifierCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8E309E326B1176101BBE90CF /* PingerNotifierCore */; };
 		E0B5C08B9731DCC50FA3087A /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2C8F48286393867FD3BE886 /* AppDelegate.swift */; };
 		EC0A6049B6A4A7E9CBBC8B51 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82AA732C15A8440FF96135F9 /* LoginView.swift */; };
@@ -64,11 +74,14 @@
 		21B8E5374ADB56E6372FCA54 /* GoogleService-Info.example.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.example.plist"; sourceTree = "<group>"; };
 		2943BB274FEDE4B9BC97EA44 /* UsePingeriOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = UsePingeriOS.entitlements; sourceTree = "<group>"; };
 		2CDC5CC215F8062B64456CB6 /* GoogleService-Info.example.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.example.plist"; sourceTree = "<group>"; };
+		31A4C06469C098FF81E65024 /* FirestoreDeviceListProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirestoreDeviceListProvider.swift; sourceTree = "<group>"; };
 		35B5C8CB6D9325CBC5FE031E /* UsePingerMacOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = UsePingerMacOS.entitlements; sourceTree = "<group>"; };
 		3968E9B8676CEBDEC2B30388 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		3FC17B441809AFB8338FDD66 /* NotifierLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotifierLabel.swift; sourceTree = "<group>"; };
 		543FEE091F6A0269A38A30CC /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		692051B56840D029DD4DEB27 /* DeviceListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceListView.swift; sourceTree = "<group>"; };
 		6D8BDF59D32EA8E7D18D81DD /* FirebaseServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseServices.swift; sourceTree = "<group>"; };
+		7562E00907C8050EC674CEB1 /* DeviceListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceListView.swift; sourceTree = "<group>"; };
 		7EA320E1AAF0A295BF2C7B92 /* FirebaseDeveloperNote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseDeveloperNote.swift; sourceTree = "<group>"; };
 		82566C176E96120718B631B1 /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
 		82AA732C15A8440FF96135F9 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
@@ -76,6 +89,7 @@
 		8E925EE8B7336D364BF0DF37 /* UsePingeriOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsePingeriOSApp.swift; sourceTree = "<group>"; };
 		90A2F165E51F5188D6A241B0 /* NotifierLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotifierLabel.swift; sourceTree = "<group>"; };
 		92E60C9C97607FC4ADC90463 /* NotificationPermissionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationPermissionManager.swift; sourceTree = "<group>"; };
+		930290400B6843765B6EE3FF /* DeviceListWiringTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceListWiringTests.swift; sourceTree = "<group>"; };
 		93B20B02405CE9F5553697F9 /* UsePingerMacOSTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsePingerMacOSTests.swift; sourceTree = "<group>"; };
 		9986AB0B8CF2F10B637D624B /* NotificationPermissionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationPermissionManager.swift; sourceTree = "<group>"; };
 		BF813EFE18A1F2A0A62EB74F /* UsePingeriOSTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsePingeriOSTests.swift; sourceTree = "<group>"; };
@@ -88,6 +102,7 @@
 		DAF264DD6FB55B7444A98DBC /* UsePingeriOSTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = UsePingeriOSTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		EC4DC1BD2F06F28A517580A7 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		F380CB522B881DE65E6416B3 /* UsePingerMacOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsePingerMacOSApp.swift; sourceTree = "<group>"; };
+		FEB3E8FCAAF102E01DB7F705 /* FirestoreTimestampFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirestoreTimestampFixture.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -99,6 +114,7 @@
 				3F2D42CF08DB306C344BF57B /* PingerNotifierUI in Frameworks */,
 				D04A5E60DEA6B20CC144101C /* FirebaseAuth in Frameworks */,
 				4F074AAA771D8B2079FEFB96 /* FirebaseMessaging in Frameworks */,
+				1ACFE78557432DDD2896028A /* FirebaseFirestore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -110,6 +126,7 @@
 				0ED67D9BF45374C02183FFE9 /* PingerNotifierUI in Frameworks */,
 				FB574A184947449103AC3546 /* FirebaseAuth in Frameworks */,
 				0541ED23680C5AFC686C9BFF /* FirebaseMessaging in Frameworks */,
+				0490E192EFF5FE9C8D380AA8 /* FirebaseFirestore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -138,7 +155,9 @@
 		1DAD72BE00CC14C14658D82E /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				930290400B6843765B6EE3FF /* DeviceListWiringTests.swift */,
 				16A15EF246EA70B3A3F4D963 /* FirebaseWiringTests.swift */,
+				FEB3E8FCAAF102E01DB7F705 /* FirestoreTimestampFixture.swift */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -173,6 +192,7 @@
 		634DC209B53EE95F545A0571 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				7562E00907C8050EC674CEB1 /* DeviceListView.swift */,
 				543FEE091F6A0269A38A30CC /* LoginView.swift */,
 				CAA535D496C74CC00A67CB69 /* NotificationStatusView.swift */,
 			);
@@ -183,6 +203,7 @@
 			isa = PBXGroup;
 			children = (
 				6D8BDF59D32EA8E7D18D81DD /* FirebaseServices.swift */,
+				31A4C06469C098FF81E65024 /* FirestoreDeviceListProvider.swift */,
 			);
 			path = Firebase;
 			sourceTree = "<group>";
@@ -217,6 +238,7 @@
 		896E3D5364586A6B48109F17 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				692051B56840D029DD4DEB27 /* DeviceListView.swift */,
 				82AA732C15A8440FF96135F9 /* LoginView.swift */,
 				CF2ED8C0D283F05D043BF585 /* NotificationStatusView.swift */,
 			);
@@ -343,6 +365,7 @@
 				2BE3759F8C80F119019E6F6A /* PingerNotifierUI */,
 				47925E3F8F1FFFD66D6A17FD /* FirebaseAuth */,
 				BDD24C0513A17C813647F2F7 /* FirebaseMessaging */,
+				2462BADA71DA026CC786EB6F /* FirebaseFirestore */,
 			);
 			productName = UsePingeriOS;
 			productReference = C75A1D8B54428E21AFB4647C /* UsePingeriOS.app */;
@@ -385,6 +408,7 @@
 				70A3C35AE8B5F85B461AA997 /* PingerNotifierUI */,
 				2B81DB8E07B7732032DFEB73 /* FirebaseAuth */,
 				95B2D3304993223A8F1C515B /* FirebaseMessaging */,
+				EEE6584DEA29C87B08E16689 /* FirebaseFirestore */,
 			);
 			productName = UsePingerMacOS;
 			productReference = 8E11F9B81D33AB3BB2766A99 /* UsePingerMacOS.app */;
@@ -514,8 +538,10 @@
 			files = (
 				3CAD99D69C0D8F0BF7CE8A35 /* AppDelegate.swift in Sources */,
 				2FFD28E81F7F2379BBFDB8EA /* AppEnvironment.swift in Sources */,
+				13B2357E909D361218607923 /* DeviceListView.swift in Sources */,
 				AF26060F89587279A24E3908 /* FirebaseDeveloperNote.swift in Sources */,
 				FABD2734FFB4D2BDF51CAD9C /* FirebaseServices.swift in Sources */,
+				4859E9BC44C122E8EFC39638 /* FirestoreDeviceListProvider.swift in Sources */,
 				EC0A6049B6A4A7E9CBBC8B51 /* LoginView.swift in Sources */,
 				C9C4C4F69541F0F482B0E3D7 /* NotificationPermissionManager.swift in Sources */,
 				62A36663A7A39AAF0BE8AD77 /* NotificationStatusView.swift in Sources */,
@@ -530,8 +556,10 @@
 			files = (
 				E0B5C08B9731DCC50FA3087A /* AppDelegate.swift in Sources */,
 				439BE7CC62621EE6A8376B15 /* AppEnvironment.swift in Sources */,
+				093418AFDB13C148EC2937CD /* DeviceListView.swift in Sources */,
 				2EEB5E251BE1B2993FCF9C25 /* FirebaseDeveloperNote.swift in Sources */,
 				C26835B337E16165EDC4E917 /* FirebaseServices.swift in Sources */,
+				028168815A6026DB0920F8F3 /* FirestoreDeviceListProvider.swift in Sources */,
 				08955E438AF03FDDD7BA00CF /* LoginView.swift in Sources */,
 				F6725DAF9A135E6343675A3A /* NotificationPermissionManager.swift in Sources */,
 				85AEEC6498FFB033CD5B517C /* NotificationStatusView.swift in Sources */,
@@ -544,7 +572,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				21E9CE928DD3F273466ADA56 /* DeviceListWiringTests.swift in Sources */,
 				B54C0720F25A727120A88EF9 /* FirebaseWiringTests.swift in Sources */,
+				CF66E38382DB7655129DD822 /* FirestoreTimestampFixture.swift in Sources */,
 				B25BB49403CD22BE558FDFD6 /* UsePingeriOSTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -553,7 +583,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D8424F2102B702AC827EDBB0 /* DeviceListWiringTests.swift in Sources */,
 				A3621D740782D1538DF582D2 /* FirebaseWiringTests.swift in Sources */,
+				42EF30A6D604180221153E38 /* FirestoreTimestampFixture.swift in Sources */,
 				0B06AAFC99B9A3ED187C013B /* UsePingerMacOSTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -962,6 +994,11 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = PingerNotifierCore;
 		};
+		2462BADA71DA026CC786EB6F /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BFC10D580433FC37A87B877E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
 		2B81DB8E07B7732032DFEB73 /* FirebaseAuth */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = BFC10D580433FC37A87B877E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
@@ -993,6 +1030,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = BFC10D580433FC37A87B877E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseMessaging;
+		};
+		EEE6584DEA29C87B08E16689 /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BFC10D580433FC37A87B877E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

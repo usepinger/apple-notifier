@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import PingerNotifierCore
 import PingerNotifierUI
 
@@ -7,9 +8,10 @@ import PingerNotifierUI
 /// target's own sources.
 ///
 /// ``live()`` checks for `GoogleService-Info.plist`:
-/// - Found: configures Firebase, signs in with Firebase Auth, and uploads the FCM token with
-///   `POST /v1/push/tokens`.
-/// - Missing: Log In uses ``PlaceholderAuthTokenExchanger`` and push tokens stay on the device.
+/// - Found: configures Firebase, signs in with Firebase Auth, uploads the FCM token with
+///   `POST /v1/push/tokens`, and reads the device list from Firestore (database `pinger`).
+/// - Missing: Log In uses ``PlaceholderAuthTokenExchanger``, push tokens stay on the device, and
+///   the device list shows an explanation instead of devices.
 @MainActor
 final class AppEnvironment {
     let firebase: FirebaseConfigurationStatus
@@ -17,6 +19,9 @@ final class AppEnvironment {
     let registrationStore: NotificationRegistrationStore
     let activation: ActivationViewModel
     let permissions: NotificationPermissionManager
+    /// The signed-in user's monitored devices (read-only). Follows ``ActivationViewModel/session``.
+    let deviceList: DeviceListViewModel
+    let navigation = AppNavigation()
 
     private var firebaseServices: FirebaseServices?
 
@@ -26,6 +31,7 @@ final class AppEnvironment {
         defaults: UserDefaults = .standard,
         authExchanger: any AuthTokenExchanging = PlaceholderAuthTokenExchanger(),
         pushTokenUploader: (any PushTokenUploading)? = nil,
+        deviceListProvider: (any DeviceListProviding)? = nil,
         permissions: NotificationPermissionManager = NotificationPermissionManager()
     ) {
         let sessionStore = UserDefaultsNotifierSessionStore(defaults: defaults)
@@ -44,6 +50,19 @@ final class AppEnvironment {
             authExchanger: authExchanger,
             registrationStore: registrationStore
         )
+        self.deviceList = DeviceListViewModel(provider: deviceListProvider)
+        followSession()
+    }
+
+    /// Keeps the device list listening for the signed-in user, whatever signs them in or out
+    /// (Log In, Sign Out, or Firebase Auth), and whether or not a window is open.
+    private func followSession() {
+        let uid = withObservationTracking {
+            activation.session?.uid
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.followSession() }
+        }
+        deviceList.setOwner(uid)
     }
 
     /// The app's environment. Configures Firebase when `GoogleService-Info.plist` is bundled.
@@ -63,7 +82,8 @@ final class AppEnvironment {
                 platform: .current,
                 appVersion: PushTokenMetadata.appVersion(bundle: bundle),
                 label: NotifierLabel.current
-            )
+            ),
+            deviceListProvider: FirestoreDeviceListProvider()
         )
         environment.firebaseServices = FirebaseServices(environment: environment)
         return environment
@@ -71,6 +91,20 @@ final class AppEnvironment {
 
     /// Whether this build signs in with Firebase Auth and uploads push tokens.
     var isFirebaseConfigured: Bool { firebaseServices != nil }
+
+    // MARK: Incoming notifications
+
+    /// Adds a received notification to the recent list, naming its device from the device list
+    /// when the payload has no `deviceName`.
+    func record(_ notification: PingerNotification) {
+        registrationStore.record(deviceList.resolvingDeviceName(notification))
+    }
+
+    /// The user tapped a notification: record it and show the device list.
+    func open(_ notification: PingerNotification?) {
+        if let notification { record(notification) }
+        navigation.showDevices(focusing: notification?.isTest == false ? notification?.deviceDocumentID : nil)
+    }
 
     // MARK: Push registration
 
@@ -96,6 +130,27 @@ final class AppEnvironment {
     }
 }
 
+/// Which tab the signed-in screen shows. Tapping a notification switches to Devices.
+@MainActor
+@Observable
+final class AppNavigation {
+    enum Tab: Hashable, Sendable {
+        case devices
+        case notifications
+    }
+
+    var selectedTab: Tab = .devices
+    /// The device to scroll to (`devices/{docId}`), set when a device notification is tapped.
+    var focusedDeviceDocumentID: String?
+    /// macOS: reopens the main window (set by the root view). `nil` on iOS.
+    @ObservationIgnored var openMainWindow: (@MainActor () -> Void)?
+
+    func showDevices(focusing documentID: String? = nil) {
+        selectedTab = .devices
+        focusedDeviceDocumentID = documentID
+    }
+}
+
 #if DEBUG
 /// Offline API client for SwiftUI previews and tests. Returns a fixed Login Code that stays pending.
 struct PreviewPingerAPIClient: PingerAPIClientProtocol {
@@ -114,6 +169,33 @@ struct PreviewPingerAPIClient: PingerAPIClientProtocol {
 
     func activationStatus(pollToken: String) async throws -> ActivationStatus {
         .pending
+    }
+}
+
+/// Offline device list for SwiftUI previews and tests: one device in each state.
+struct PreviewDeviceListProvider: DeviceListProviding {
+    static let devices: [MonitoredDevice] = {
+        let now = Date()
+        return [
+            MonitoredDevice(
+                documentID: "preview-nas", deviceID: "k7m2p9x4q3rt", name: "NAS", status: .down,
+                lastPingAt: now.addingTimeInterval(-75 * 60), statusChangedAt: now.addingTimeInterval(-70 * 60),
+                createdAt: now.addingTimeInterval(-3 * 86_400)
+            ),
+            MonitoredDevice(
+                documentID: "preview-pi", deviceID: "a8c3d5f7g2h4", name: "Garage Pi", status: .up,
+                notificationState: .paused, lastPingAt: now.addingTimeInterval(-90),
+                upSince: now.addingTimeInterval(-(2 * 86_400 + 3_600)), createdAt: now.addingTimeInterval(-2 * 86_400)
+            ),
+            MonitoredDevice(
+                documentID: "preview-new", deviceID: "z9y8x7w6v5u4", name: "Office printer", status: .pending,
+                notificationState: .stopped, createdAt: now
+            ),
+        ]
+    }()
+
+    func devices(ownerID: String) -> AsyncThrowingStream<[MonitoredDevice], any Error> {
+        AsyncThrowingStream { continuation in continuation.yield(Self.devices) }
     }
 }
 

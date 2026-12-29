@@ -92,10 +92,12 @@ public enum JSONValue: Codable, Sendable, Hashable {
 
 // MARK: - Notification status
 
-/// Whether a notification says a device went down or came back up.
+/// What a notification says: a device went down, came back up, or it's a test notification.
 public enum PingerNotificationStatus: String, Codable, Sendable, CaseIterable {
     case down
     case up
+    /// A test notification sent from usepinger.com (`data.type == "test"`).
+    case test
     case unknown
 
     /// Maps a payload value such as `down`, `offline`, `up`, or `recovered`.
@@ -105,6 +107,8 @@ public enum PingerNotificationStatus: String, Codable, Sendable, CaseIterable {
             self = .down
         case "up", "online", "recovered", "back_up", "backup":
             self = .up
+        case "test":
+            self = .test
         default:
             self = .unknown
         }
@@ -115,6 +119,7 @@ public enum PingerNotificationStatus: String, Codable, Sendable, CaseIterable {
         switch self {
         case .down: return "Down"
         case .up: return "Back up"
+        case .test: return "Test notification"
         case .unknown: return "Notification"
         }
     }
@@ -124,32 +129,67 @@ public enum PingerNotificationStatus: String, Codable, Sendable, CaseIterable {
         switch self {
         case .down: return "exclamationmark.triangle.fill"
         case .up: return "checkmark.circle.fill"
+        case .test: return "bell.badge"
         case .unknown: return "bell.fill"
+        }
+    }
+}
+
+/// `data.eventType` (or `data.type` for test notifications) from the backend's push payload.
+public enum PingerNotificationEventType: String, Codable, Sendable, CaseIterable {
+    case deviceDown = "device_down"
+    case deviceRecovered = "device_recovered"
+    case test
+    case unknown
+
+    public init(payloadValue: String?) {
+        let value = payloadValue?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
+        self = PingerNotificationEventType(rawValue: value) ?? .unknown
+    }
+
+    /// The status this event implies when the payload has no usable `status`.
+    var impliedStatus: PingerNotificationStatus {
+        switch self {
+        case .deviceDown: return .down
+        case .deviceRecovered: return .up
+        case .test: return .test
+        case .unknown: return .unknown
         }
     }
 }
 
 // MARK: - PingerNotification
 
-/// A notification received from Pinger via APNs.
+/// A notification received from Pinger via APNs (sent through FCM).
 ///
-/// Expected payload (custom keys are optional):
+/// Device notifications (functions/src/push-notifications/fcm.ts `buildAlertMessage`):
 ///
 /// ```json
 /// {
-///   "aps": { "alert": { "title": "NAS is down", "body": "No ping for 10 minutes." } },
-///   "alertId": "abc123",
-///   "deviceName": "NAS",
-///   "status": "down"
+///   "aps": { "alert": { "title": "NAS is down", "body": "NAS missed its ping window." } },
+///   "deviceId": "<devices/{docId} document ID, not the Device ID>",
+///   "eventType": "device_down",
+///   "status": "down",
+///   "url": "/dashboard",
+///   "gcm.message_id": "0:123"
 /// }
 /// ```
+///
+/// Test notifications (`buildTestMessage`) carry `"type": "test"` and `url`, and no device data.
+/// The payload has no `deviceName`; the title already names the device, and
+/// ``resolvingDeviceName(_:)`` fills ``deviceName`` from the loaded device list.
 public struct PingerNotification: Identifiable, Codable, Sendable, Equatable, Hashable {
     public let id: String
     public let title: String
     public let body: String
-    /// Name of the monitored device, if the payload includes it.
+    /// Name of the monitored device, from the payload or the loaded device list.
     public let deviceName: String?
     public let status: PingerNotificationStatus
+    /// `data.deviceId`: the device's Firestore document ID (`devices/{docId}`).
+    public let deviceDocumentID: String?
+    public let eventType: PingerNotificationEventType
+    /// `data.url`, a website path such as `/dashboard`.
+    public let url: String?
     public let receivedAt: Date
     /// The full payload, for debugging and future fields.
     public let rawUserInfo: [String: JSONValue]
@@ -160,6 +200,9 @@ public struct PingerNotification: Identifiable, Codable, Sendable, Equatable, Ha
         body: String,
         deviceName: String? = nil,
         status: PingerNotificationStatus = .unknown,
+        deviceDocumentID: String? = nil,
+        eventType: PingerNotificationEventType = .unknown,
+        url: String? = nil,
         receivedAt: Date,
         rawUserInfo: [String: JSONValue] = [:]
     ) {
@@ -168,6 +211,9 @@ public struct PingerNotification: Identifiable, Codable, Sendable, Equatable, Ha
         self.body = body
         self.deviceName = deviceName
         self.status = status
+        self.deviceDocumentID = deviceDocumentID
+        self.eventType = eventType
+        self.url = url
         self.receivedAt = receivedAt
         self.rawUserInfo = rawUserInfo
     }
@@ -198,7 +244,16 @@ public struct PingerNotification: Identifiable, Codable, Sendable, Equatable, Ha
         body = Self.nonEmpty(body) ?? Self.firstString(in: root, keys: ["body", "message"])
 
         let deviceName = Self.firstString(in: root, keys: ["deviceName", "device_name", "device"])
-        let status = PingerNotificationStatus(payloadValue: Self.firstString(in: root, keys: ["status", "state"]))
+        let deviceDocumentID = Self.firstString(in: root, keys: ["deviceId", "device_id"])
+        let url = Self.firstString(in: root, keys: ["url"])
+        let isTest = PingerNotificationEventType(payloadValue: Self.firstString(in: root, keys: ["type"])) == .test
+        let eventType: PingerNotificationEventType = isTest
+            ? .test
+            : PingerNotificationEventType(payloadValue: Self.firstString(in: root, keys: ["eventType", "event_type"]))
+        let payloadStatus = PingerNotificationStatus(payloadValue: Self.firstString(in: root, keys: ["status", "state"]))
+        let status: PingerNotificationStatus = isTest
+            ? .test
+            : (payloadStatus == .unknown ? eventType.impliedStatus : payloadStatus)
 
         guard title != nil || body != nil else { return nil }
 
@@ -213,16 +268,35 @@ public struct PingerNotification: Identifiable, Codable, Sendable, Equatable, Ha
             body: body ?? "",
             deviceName: deviceName,
             status: status,
+            deviceDocumentID: deviceDocumentID,
+            eventType: eventType,
+            url: url,
             receivedAt: receivedAt,
             rawUserInfo: payload
         )
     }
 
+    /// Whether this is a test notification rather than a device going down or up.
+    public var isTest: Bool { status == .test }
+
+    /// A copy with ``deviceName`` filled in by `lookup(deviceDocumentID)` when the payload had no
+    /// name. Title and body (from `aps.alert`, which already name the device) are kept as-is.
+    public func resolvingDeviceName(_ lookup: (String) -> String?) -> PingerNotification {
+        guard deviceName == nil, !isTest, let deviceDocumentID,
+              let name = Self.nonEmpty(lookup(deviceDocumentID))
+        else { return self }
+        return PingerNotification(
+            id: id, title: title, body: body, deviceName: name, status: status,
+            deviceDocumentID: deviceDocumentID, eventType: eventType, url: url,
+            receivedAt: receivedAt, rawUserInfo: rawUserInfo
+        )
+    }
+
     // MARK: Formatting
 
-    /// `NAS · Down`, or just the status label when the payload has no `deviceName`.
+    /// `NAS · Down`, or just the status label when there's no device name (and for tests).
     public var subtitle: String {
-        guard let deviceName else { return status.label }
+        guard let deviceName, !isTest else { return status.label }
         return "\(deviceName) · \(status.label)"
     }
 

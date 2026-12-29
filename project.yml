@@ -8,8 +8,9 @@
 # Targets/<platform>/Sources. Targets/Shared/Sources (AppEnvironment and the Firebase glue)
 # is compiled into the iOS and macOS apps.
 #
-# Firebase (firebase-ios-sdk: FirebaseAuth, FirebaseMessaging) is linked into the iOS and
-# macOS apps only; the core package stays Firebase-free. GoogleService-Info.plist is gitignored
+# Firebase (firebase-ios-sdk: FirebaseAuth, FirebaseMessaging, FirebaseFirestore) is linked into
+# the iOS and macOS apps only; the core package stays Firebase-free. Firestore reads the device
+# list (read-only) from the named database "pinger", not "(default)". GoogleService-Info.plist is gitignored
 # and optional: the "Bundle GoogleService-Info.plist" build phase copies
 # Targets/<platform>/Firebase/GoogleService-Info.plist into the app if it exists. Without it the
 # app builds and runs with Firebase off (see README.md > Firebase setup).
@@ -77,6 +78,8 @@ targets:
         product: FirebaseAuth
       - package: Firebase
         product: FirebaseMessaging
+      - package: Firebase
+        product: FirebaseFirestore
     info:
       # Merged with the generated Info.plist (GENERATE_INFOPLIST_FILE). Swizzling is off; the
       # app delegate passes the APNs token to Firebase Messaging itself.
@@ -173,6 +176,8 @@ targets:
         product: FirebaseAuth
       - package: Firebase
         product: FirebaseMessaging
+      - package: Firebase
+        product: FirebaseFirestore
     info:
       # Merged with the generated Info.plist (GENERATE_INFOPLIST_FILE). Swizzling is off; the
       # app delegate passes the APNs token to Firebase Messaging itself.

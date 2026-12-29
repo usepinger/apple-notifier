@@ -1,4 +1,5 @@
 import Foundation
+import PingerNotifierCore
 
 /// User-facing text for every Apple notifier app, kept in one place so it stays plain and on-brand.
 /// See BRAND_VOICE.md in the main Pinger repo. Tests check this text for banned terms.
@@ -73,6 +74,36 @@ public enum AppCopy {
         public static let signOut = "Sign Out"
     }
 
+    /// The read-only device list. Devices are Pinger clients being monitored; this app is the
+    /// notifier that receives their notifications.
+    public enum Devices {
+        public static let title = "Devices"
+        public static let tab = "Devices"
+        public static let notificationsTab = "Notifications"
+        public static let sectionHeader = "Monitored Devices"
+        public static let sectionFooter = "These Pinger clients send pings on a timer. When one misses its ping window, Use Pinger sends a notification to this app. Manage devices and ping intervals on usepinger.com."
+        public static let lastPing = "Last ping"
+        public static let noPingsYet = "No pings yet"
+        public static let status = "Status"
+        public static let down = "Down"
+        public static let uptime = "Uptime"
+        public static let deviceID = "Device ID"
+        public static let notifications = "Notifications"
+        public static let autoResumed = "Notifications resumed automatically when the device came back up"
+        public static let manageOnWebsite = "Manage devices on usepinger.com"
+        public static let loading = "Loading devices…"
+        public static let emptyTitle = "No devices yet"
+        public static let emptyBody = "Add a device on usepinger.com. Its Pinger client sends pings, and Use Pinger sends a notification here when one is missed."
+        public static let addOnWebsite = "Add devices on usepinger.com"
+        public static let notConfiguredTitle = "Device list unavailable"
+        public static let notConfiguredBody = "This build isn't connected to Firebase, so your devices can't load here. You can still see them on usepinger.com."
+        public static let failedTitle = "Devices couldn't load"
+        public static let tryAgain = "Try Again"
+        public static let signedOutBody = "Log In to see your devices."
+
+        public static func autoResumed(at time: String) -> String { "\(autoResumed) · \(time)" }
+    }
+
     /// Labels for the system notification permission.
     public enum Permission {
         public static let checking = "Checking"
@@ -105,6 +136,17 @@ public enum AppCopy {
             Status.website, Status.signOut,
             Permission.checking, Permission.notTurnedOn, Permission.off, Permission.on,
             Permission.deliveredQuietly, Permission.onForNow,
+            Devices.title, Devices.tab, Devices.notificationsTab, Devices.sectionHeader,
+            Devices.sectionFooter, Devices.lastPing, Devices.noPingsYet, Devices.status,
+            Devices.down, Devices.uptime, Devices.deviceID, Devices.notifications,
+            Devices.autoResumed, Devices.autoResumed(at: "Dec 29, 2026 at 4:20 PM"),
+            Devices.manageOnWebsite, Devices.loading, Devices.emptyTitle, Devices.emptyBody,
+            Devices.addOnWebsite, Devices.notConfiguredTitle, Devices.notConfiguredBody,
+            Devices.failedTitle, Devices.tryAgain, Devices.signedOutBody,
         ]
+        + MonitoredDeviceStatus.allCases.map(\.label)
+        + DeviceNotificationState.allCases.map(\.label)
+        + DeviceNotificationState.allCases.compactMap(\.explanation)
+        + PingerNotificationStatus.allCases.map(\.label)
     }
 }

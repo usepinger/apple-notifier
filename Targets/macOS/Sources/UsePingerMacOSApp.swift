@@ -58,6 +58,7 @@ struct NotifierCommands: Commands {
 /// Shows Log In until there is a session, then the notification status screen.
 struct RootView: View {
     let environment: AppEnvironment
+    @Environment(\.openWindow) private var openWindow
 
     private func refreshAndRegister() async {
         await environment.permissions.refresh()
@@ -67,11 +68,7 @@ struct RootView: View {
     var body: some View {
         Group {
             if environment.activation.isSignedIn {
-                NotificationStatusView(
-                    activation: environment.activation,
-                    permissions: environment.permissions,
-                    registration: environment.registrationStore
-                )
+                SignedInView(environment: environment)
             } else {
                 LoginView(viewModel: environment.activation)
             }
@@ -81,11 +78,44 @@ struct RootView: View {
         #if DEBUG
         .safeAreaInset(edge: .bottom) { FirebaseDeveloperNote(environment: environment) }
         #endif
+        // Lets a clicked notification reopen the window after it was closed.
+        .onAppear {
+            let openWindow = openWindow
+            environment.navigation.openMainWindow = { openWindow(id: MainWindow.id) }
+        }
         // Push registration starts once the user is signed in with notifications allowed.
         .task(id: environment.activation.isSignedIn) { await refreshAndRegister() }
         // The user may change notification settings in System Settings while the app is inactive.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             Task { await refreshAndRegister() }
         }
+    }
+}
+
+/// The signed-in screen: the device list (opened when a notification is clicked) and the
+/// notification status screen, as tabs.
+struct SignedInView: View {
+    let environment: AppEnvironment
+
+    var body: some View {
+        @Bindable var navigation = environment.navigation
+        TabView(selection: $navigation.selectedTab) {
+            DeviceListView(
+                deviceList: environment.deviceList,
+                navigation: environment.navigation,
+                activation: environment.activation
+            )
+            .tabItem { Label(AppCopy.Devices.tab, systemImage: "sensor") }
+            .tag(AppNavigation.Tab.devices)
+
+            NotificationStatusView(
+                activation: environment.activation,
+                permissions: environment.permissions,
+                registration: environment.registrationStore
+            )
+            .tabItem { Label(AppCopy.Devices.notificationsTab, systemImage: "bell") }
+            .tag(AppNavigation.Tab.notifications)
+        }
+        .padding(.top, 8)
     }
 }
